@@ -91,6 +91,18 @@ class NightStudy(unittest.TestCase):
                     guess - final, final - guess, guess ^ frozen]
             self.assertEqual(list(d.values())[2:], [len(s) for s in sets], b)
 
+    def test_fixed_population(self):
+        with closing(sqlite3.connect(":memory:")) as db:
+            build(db)
+            pair(db, ROOT / "data/night4.csv")
+            groups = list(db.execute("SELECT * FROM night_cohorts ORDER BY retained"))
+        self.assertEqual([tuple(r) for r in groups], [(0, 31, 23520, 758.71, 482.90),
+                                                      (1, 15, 10520, 701.33, 1139.33)])
+        self.assertEqual(sum(r["change_sum"] for r in groups) / 46, self.means["total"])
+        both = {r["destination"]: (r["cost3"], r["cost4"]) for r in self.plans
+                if r["destination"] in ("厦门", "吉安")}
+        self.assertEqual(both, {"厦门": (3350, 3980), "吉安": (2500, 3130)})
+
     def test_turning_points(self):
         self.assertEqual(self.means, dict(base_n=46, stay=347.17, daily=288.48,
                          activities=104.35, total=740, activity_up=45, activity_down=1))

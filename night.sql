@@ -49,3 +49,13 @@ SELECT COUNT(*) AS base_n,
        SUM(extra_activities > 0) AS activity_up,
        SUM(extra_activities < 0) AS activity_down
 FROM night_pair WHERE ok3 AND cost3 <= 3600;
+
+-- 固定同一个三日基数。只研究升级后仍能承担的城市会怎样改变均值？
+CREATE TEMP VIEW night_cohorts AS
+SELECT (ok4 AND cost4 <= 3600) AS retained,
+       COUNT(*) AS cities, SUM(cost4 - cost3) AS change_sum,
+       ROUND(AVG(cost4 - cost3), 2) AS increase,
+       ROUND(AVG(3600 - cost3), 2) AS starting_margin
+FROM night_pair
+WHERE ok3 AND cost3 <= 3600
+GROUP BY retained;
