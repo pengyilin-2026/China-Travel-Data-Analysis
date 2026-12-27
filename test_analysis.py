@@ -16,9 +16,27 @@ class TravelAnalysisTests(unittest.TestCase):
 
     def test_snapshot_and_denominators(self):
         row = self.db.execute("SELECT * FROM national_curve WHERE pct=10").fetchone()
-        self.assertEqual((row["origins"], row["pairs"], row["qualified"]), (808, 85542, 17291))
-        self.assertEqual((row["eligible_pct"], row["retained_pct"]), (20.21, 68.69))
+        self.assertEqual((row["origins"], row["pairs"], row["qualified"]), (831, 87980, 17646))
+        self.assertEqual((row["eligible_pct"], row["retained_pct"]), (20.06, 68.55))
         self.assertEqual(self.db.execute("SELECT count(*) FROM coverage").fetchone()[0], 217)
+
+    def test_report_from_counts(self):
+        """Use source counts to avoid double rounding 54.445... via 54.45."""
+        findings = (ROOT / "reports" / "findings.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        local = {row["pct"]: row for row in self.db.execute("SELECT * FROM local_curve")}
+        national = list(self.db.execute("SELECT * FROM national_curve ORDER BY pct"))
+        base = national[0]["qualified"]
+        for row in national:
+            pct = row["pct"]
+            count = row["qualified"]
+            share = f"{count/base:.1%}"
+            self.assertIn(f'| {pct}% | {local[pct]["available"]:,} | {local[pct]["qualified"]} '
+                          f'| {count:,} | {share} |', findings)
+            if pct == 10:
+                self.assertIn(f"{base:,} 组里保留 {count:,} 组，保留率约 {share}", readme)
+                self.assertIn(f'{row["pairs"]:,} 个异地组合', readme)
+                self.assertIn(f'{row["origins"]} 个出发地', readme)
 
     def test_partition(self):
         for row in self.db.execute("SELECT * FROM local_curve"):

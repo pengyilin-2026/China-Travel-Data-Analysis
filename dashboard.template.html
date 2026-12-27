@@ -100,7 +100,7 @@ function render(){
    stats('上饶可选目的地',l.qualified+' 个','原有 '+L[0].qualified+' 个'),
    stats('上饶需再省一点',l.squeezed+' 个','原方案已在 4,000 元内'),
    stats('全国可选组合',fmt(n.qualified),'共 '+fmt(n.pairs)+' 组异地方案'),
-   stats('全国原方案保留率',n.retained_pct.toFixed(1)+'%','基数为 '+fmt(N[0].qualified)+' 组')
+   stats('全国原方案保留率',(100*n.qualified/N[0].qualified).toFixed(1)+'%','基数为 '+fmt(N[0].qualified)+' 组')
  );
  bars(L,'local',pct);bars(N,'nation',pct);
  $('lost').setAttribute('aria-pressed',showLost);$('kept').setAttribute('aria-pressed',!showLost);
