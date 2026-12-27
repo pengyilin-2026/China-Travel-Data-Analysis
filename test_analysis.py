@@ -1,0 +1,67 @@
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree
+
+from analysis import ROOT, build, run, route_record, coverage_record
+
+
+class TravelAnalysisTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.addCleanup(self.db.close)
+        build(self.db)
+
+    def test_snapshot_and_denominators(self):
+        row = self.db.execute("SELECT * FROM national_curve WHERE pct=10").fetchone()
+        self.assertEqual((row["origins"], row["pairs"], row["qualified"]), (808, 85542, 17291))
+        self.assertEqual((row["eligible_pct"], row["retained_pct"]), (20.21, 68.69))
+        self.assertEqual(self.db.execute("SELECT count(*) FROM coverage").fetchone()[0], 217)
+
+    def test_partition(self):
+        for row in self.db.execute("SELECT * FROM local_curve"):
+            self.assertEqual(row["pairs"], 105)
+            self.assertEqual(sum(row[k] for k in ("qualified","squeezed","over_budget","too_far")), 105)
+        counts = [r[0] for r in self.db.execute("SELECT qualified FROM local_curve ORDER BY pct")]
+        self.assertEqual(counts, [55,47,46,43,34,28,16])
+        self.assertEqual(counts, sorted(counts, reverse=True))
+
+    def test_first_gap(self):
+        row = self.db.execute("SELECT * FROM near_misses WHERE pct=10 AND priority=1").fetchone()
+        self.assertEqual((row["destination"],row["gap"]),("上海",40))
+        self.assertEqual((row["transport"]-row["gap"])//2,520)
+
+    def test_exact_limit_and_time_priority(self):
+        self.db.execute("UPDATE routes SET total=3600,time_ok=1 WHERE destination='上海'")
+        stage = "SELECT stage FROM classification WHERE pct=10 AND destination='上海'"
+        self.assertEqual(self.db.execute(stage).fetchone()[0], "可选")
+        self.db.execute("UPDATE routes SET total=4001,time_ok=0 WHERE destination='上海'")
+        self.assertEqual(self.db.execute(stage).fetchone()[0], "时间不足")
+
+    def test_malformed_input(self):
+        with self.assertRaises(ValueError):
+            route_record(["示例", "地区", "主题", "直线距离粗估", "2","1","80","80","60","30","200"])
+        with self.assertRaises(ValueError):
+            coverage_record(["示例","10","3","7","6","7"])
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("INSERT INTO routes SELECT * FROM routes LIMIT 1")
+
+    def test_portable_outputs(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            run(out)
+            ElementTree.parse(out / "budget.svg")
+            html=(out / "dashboard.html").read_text(encoding="utf-8")
+            data=json.loads(html.split('type="application/json">')[1].split('</script>')[0])
+            for row in data["local_curve"]:
+                total = sum(r["total"]<=row["available"] for r in data["routes"])
+                self.assertEqual(total, row["qualified"])
+            for fresh in out.iterdir():
+                self.assertEqual(fresh.read_text(encoding="utf-8"),
+                                 (ROOT / "reports" / fresh.name).read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

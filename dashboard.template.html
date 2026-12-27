@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅行备用金研究 · 山河有约</title>
+<style>
+:root{--ink:#183c34;--green:#10664e;--rust:#a5422c;--line:#e0e4da;--muted:#546960;--card:#fffdf7}
+*{box-sizing:border-box}body{margin:0;background:#f5f3ea;color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{color:#fffdf5;background:linear-gradient(113deg,#123f36,#205a4a);position:relative;isolation:isolate;overflow:hidden}
+header svg{position:absolute;inset:auto 0 0 auto;width:max(50%,520px);opacity:.28;z-index:-1}
+main,.hero{width:min(1100px,92%);margin:auto}.hero{padding:30px 0 47px}
+.eyebrow{font-size:14px;letter-spacing:.12em;display:flex;align-items:center;gap:12px}
+.seal{color:white;background:#b34730;border-radius:6px;font:bold 20px/34px serif;width:34px;text-align:center}
+h1,h2{font-family:"Songti SC","SimSun",serif;letter-spacing:.03em;margin:0}
+h1{font-size:clamp(25px,4vw,44px);margin:14px 0 2px}h2{font-size:23px}
+header p{margin:0;color:#ceeddf}main{position:relative;margin-top:-22px;padding-bottom:48px}
+section,article{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:22px;margin:0;min-width:0}
+.controls,.head,.row,.stats{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
+.controls{box-shadow:0 6px 14px #0b392910}strong{font-size:19px}input{width:min(42%,380px);accent-color:var(--green);cursor:pointer}
+output,b{color:var(--rust)}.stats{margin:16px 0;align-items:stretch}.stats article{flex:1 1 190px}
+article span,small,footer{font-size:14px;color:var(--muted)}article strong{display:block;font-size:32px}
+.charts{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-bottom:16px}
+.row{font-size:14px;margin-top:10px;display:grid;grid-template-columns:42px 1fr 84px;gap:12px}
+.row span:last-child{text-align:right}.track{height:13px;background:#eeeee5;overflow:hidden;border-radius:8px}.fill{height:100%;background:#76a596;border-radius:8px}
+.row.current{color:var(--rust);font-weight:700}.current .fill{background:var(--rust)}
+.scroll{overflow:auto;max-height:410px;margin-top:10px}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:15px}
+th,td{text-align:right;padding:11px 12px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}th{background:#edf2e9;position:sticky;top:0;z-index:1;font-weight:600}
+#note{color:var(--green);margin:8px 0 0}
+button{font:inherit;font-size:14px;border-radius:20px;color:var(--ink);background:#eeefe6;cursor:pointer;padding:8px 14px;border:0}
+button[aria-pressed=true]{background:var(--ink);color:white}
+footer{padding:18px 4px}footer p{margin:.3em 0}a{color:var(--green)}
+@media(max-width:720px){.charts{grid-template-columns:1fr}section,article{padding:16px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats article{padding:12px}.stats strong{font-size:24px}article small{font-size:12px}.controls{gap:8px}input{order:3;width:100%}.controls strong{font-size:16px}header p{font-size:14px}.hero{padding:22px 0 44px}h2{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 700 260" aria-hidden="true"><circle cx="518" cy="89" r="38" fill="#f6ce8b"/><path d="M20 260 161 152 253 195 411 77 517 159 635 57 700 92V260" fill="#93c9ab"/><path d="M10 260 189 177 274 218 408 147 550 198 700 96V260" fill="#487e62"/><path d="m299 260 100-53 92 22 130-62 79 11v82" fill="#123a32"/></svg>
+<div class="hero">
+<div class="eyebrow"><span class="seal">山</span>山河有约　/　预算研究</div>
+<h1>留出备用金，还有多少选择？</h1><p>两人出行 · 三天两晚 · 合计 4,000 元　｜　固定路线模拟</p>
+</div></header>
+<main>
+<section class="controls">
+<label for="pct"><strong>先留出 <output id="rate" for="pct">10%</output> 备用金</strong></label>
+<input type="range" id="pct" min="0" max="30" step="5" value="10">
+<span id="cash" role="status"></span>
+</section>
+<div class="stats" id="stats" aria-live="polite"></div>
+<div class="charts">
+<section><h2>从上饶出发</h2><small>可选目的地数，剔除本地及路程偏长的组合</small><div id="local"></div></section>
+<section><h2>全国样本</h2><small>可选组合数，按出发省份汇总后求和</small><div id="nation"></div></section>
+</div>
+<section>
+<div class="head"><h2>上饶出发的费用明细</h2><div><button id="lost" aria-pressed="true">需再省一点</button> <button id="kept" aria-pressed="false">留足备用金</button></div></div>
+<p id="note"></p>
+<div class="scroll" role="region" aria-label="可横向滚动的费用明细" tabindex="0"><table><thead><tr>
+<th>目的地</th><th>双人总额</th><th id="gap">还需节省</th><th>往返</th><th>住宿</th><th>吃行</th><th>体验</th><th>交通依据</th>
+</tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<footer><p>每个百分比只改变可支配金额。两张图的条长按各自在 0% 时的可选数归一化。修改备用金不会重排原有玩法。</p><p>数据来自「山河有约」的规划模拟，部分地名参考 <a href="https://www.geonames.org/">GeoNames</a>（CC BY 4.0，已筛选、简化、聚合）。这组数据用于探索预算约束，不代表实际车票、订单或用户行为。</p></footer>
+</main>
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('payload').textContent);
+const fmt=n=>n.toLocaleString('zh-CN'),money=n=>'¥'+fmt(n);
+let showLost=true;
+function element(name,text,cls){
+ const node=document.createElement(name);
+ if (text!==null) node.textContent=text;
+ if (cls) node.className=cls;
+ return node;
+}
+function stats(head,value,caption){
+ const el=element('article',null);
+ el.append(element('span',head),element('strong',value),element('small',caption));
+ return el;
+}
+function bars(items,key,pct){
+ const base=items[0].qualified||1;
+ $(key).replaceChildren(...items.map(row=>{
+   const bar=element('div',null,'row'+(row.pct===pct?' current':''));
+   const track=element('div',null,'track'), fill=element('div',null,'fill');
+   fill.style.width=row.qualified/base*100+'%';
+   track.append(fill);
+   bar.append(element('span',row.pct+'%'),track,element('span',fmt(row.qualified)));
+   return bar;
+ }));
+}
+function render(){
+ const pct=Number($('pct').value),L=data.local_curve,N=data.national_curve;
+ const l=L.find(a=>a.pct===pct),n=N.find(a=>a.pct===pct);
+ $('rate').textContent=pct+'%';
+ $('cash').textContent='余下可用 '+money(l.available);
+ $('stats').replaceChildren(
+   stats('上饶可选目的地',l.qualified+' 个','原有 '+L[0].qualified+' 个'),
+   stats('上饶需再省一点',l.squeezed+' 个','原方案已在 4,000 元内'),
+   stats('全国可选组合',fmt(n.qualified),'共 '+fmt(n.pairs)+' 组异地方案'),
+   stats('全国原方案保留率',n.retained_pct.toFixed(1)+'%','基数为 '+fmt(N[0].qualified)+' 组')
+ );
+ bars(L,'local',pct);bars(N,'nation',pct);
+ $('lost').setAttribute('aria-pressed',showLost);$('kept').setAttribute('aria-pressed',!showLost);
+ const rows=data.routes.filter(r=>(r.total>l.available)===showLost);
+ $('gap').textContent=showLost?'还需节省':'可用结余';
+ $('note').textContent=showLost?(rows.length?'最接近预算的是'+rows[0].destination+'，若能节省 '+money(rows[0].total-l.available)+'，就能留足备用金。':'当前没有需要额外压缩费用的城市。'):'符合当前条件的目的地共 '+rows.length+' 个，按费用从低到高排列。';
+ $('rows').replaceChildren(...rows.map(r=>{
+   const tr=element('tr',null);
+   tr.append(...[r.destination,money(r.total),money(Math.abs(r.total-l.available)),...['transport','stay','daily','activities'].map(k=>money(r[k])),r.basis].map(x=>element('td',x)));
+   return tr;
+ }));
+}
+$('pct').oninput=render;
+$('lost').onclick=()=>{showLost=true;render()};
+$('kept').onclick=()=>{showLost=false;render()};
+render();
+</script>
+</body>
+</html>
