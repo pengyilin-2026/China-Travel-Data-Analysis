@@ -51,3 +51,8 @@
 !/test_night_page.cjs
 !/data/night4.csv
 !/reports/night.html
+!/receipts/
+!/receipts/README.md
+!/receipts/check.py
+!/receipts/lab.sql
+!/test_receipts.py
