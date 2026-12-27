@@ -60,6 +60,47 @@ class TradeoffTests(unittest.TestCase):
         self.assertEqual(sum(r["budget_only"] == r["time_only"] for r in rows), 43)
         self.assertEqual(sum(r["both_needed"] > 0 for r in rows), 64)
 
+    def test_weights_use_identity_and_group_not_just_counts(self):
+        """Recompute every outcome directly from prices and minutes with Python sets."""
+        source = [(r["destination"], r["total"], int(60*r["hours_display"]))
+                  for r in self.db.execute("SELECT * FROM routes")]
+        signatures = {}
+        for b in range(2000, 4000, 100):
+            for t in range(60, 421, 15):
+                groups = [set() for _ in range(4)]
+                for name, cost, minutes in source:
+                    if cost <= b+100 and minutes <= t+30:
+                        groups[int(cost > b) + 2*int(minutes > t)].add(name)
+                signatures[b, t] = tuple(map(frozenset, groups))
+
+        patterns = records(self.db, "SELECT * FROM tradeoff_patterns")
+        self.assertEqual(len(patterns), 500)
+        ids, members = {}, {}
+        for p in patterns:
+            key, group = (p["budget_yuan"], p["max_minutes"]), p["outcome_id"]
+            signature = signatures[key]
+            self.assertEqual(ids.setdefault(signature, group), group)
+            self.assertEqual(members.setdefault(group, signature), signature)
+            self.assertEqual(p["repeats"], sum(s == signature for s in signatures.values()))
+        self.assertEqual(len(ids), 130)
+        self.assertLess(len({tuple(map(len, s)) for s in ids}), len(ids))
+        repeated = signatures[2000, 75]
+        self.assertEqual(repeated, (set(), {"衢州"}, set(), set()))
+        self.assertEqual([key for key, s in signatures.items() if s == repeated],
+                         [(2000, t) for t in range(75, 421, 15)])
+
+        def tally(values):
+            more = sum(len(s[1]) > len(s[2]) for s in values)
+            longer = sum(len(s[1]) < len(s[2]) for s in values)
+            return len(values), more, longer, len(values)-more-longer
+
+        expected = {"grid": tally(list(signatures.values())), "outcomes": tally(set(signatures.values())),
+                    "short_grid": tally([s for (_, t), s in signatures.items() if t <= 180])}
+        self.assertEqual(expected, {"grid": (500, 310, 147, 43), "outcomes": (130, 41, 80, 9),
+                                    "short_grid": (180, 47, 120, 13)})
+        actual = {row[0]: tuple(row)[1:] for row in self.db.execute("SELECT * FROM tradeoff_weights")}
+        self.assertEqual(actual, expected)
+
     def test_published_examples(self):
         for case, expected in [
             ((3600, 180), (34, 0, 6, 1, 41)),
@@ -107,6 +148,8 @@ class TradeoffTests(unittest.TestCase):
         self.db.execute("UPDATE routes SET transport=transport+5000, total=total+5000")
         empty = self.db.execute("SELECT count(*) FROM tradeoff_grid WHERE expanded_count=0")
         self.assertEqual(empty.fetchone()[0], 500)
+        grouped = self.db.execute("SELECT * FROM tradeoff_weights WHERE scope='outcomes'").fetchone()
+        self.assertEqual(tuple(grouped), ("outcomes", 1, 0, 0, 1))
 
     def test_reproducible_outputs_and_data(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -118,9 +161,16 @@ class TradeoffTests(unittest.TestCase):
             root = ElementTree.fromstring(svg)
             cells = root.findall(".//{*}rect[@data-cash]")
             self.assertEqual(len({(c.get("data-cash"), c.get("data-mins")) for c in cells}), 500)
+            self.assertEqual(len({c.get("data-outcome") for c in cells}), 130)
+            for cell in cells:
+                copies = sum(other.get("data-outcome") == cell.get("data-outcome") for other in cells)
+                self.assertEqual(int(cell.get("data-repeats")), copies)
             self.assertEqual(len(root.findall(".//{*}circle")), 64+1)  # Includes the legend.
             html = (out / "tradeoffs.html").read_text(encoding="utf-8")
             self.assertIn(svg, html)
+            self.assertIn("共 130 组", html)
+            self.assertIn("加时 <b>80</b>", html)
+            self.assertNotIn("__WEIGHTS__", html)
             data = json.loads(html.split('id="routes">')[1].split('</script>')[0])
             self.assertEqual(data, records(self.db, """
                 SELECT * FROM route_frontiers ORDER BY total,minutes,destination

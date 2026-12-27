@@ -23,7 +23,31 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
-def matrix_svg(grid):
+def weight_panel(rows):
+    """Display all denominators together so a changed conclusion is visible."""
+    labels = {
+        "grid": "门槛逐格计数",
+        "outcomes": "相同名单只计一次",
+        "short_grid": "仅单程上限 ≤ 3 小时",
+    }
+    rendered = []
+    for row in rows:
+        scope, units = row["scope"], row["units"]
+        counts = [row[k] for k in ("more_budget", "more_time", "equal_gain")]
+        if not units or sum(counts) != units:
+            raise ValueError("Inconsistent sensitivity totals")
+        bands = "".join(f'<i style="width:{100*n/units:.6f}%"></i>' for n in counts)
+        text = "".join(f'<span>{label} <b>{n}</b> 组 <small>{100*n/units:.1f}%</small></span>'
+                       for label, n in zip(("加钱", "加时", "持平"), counts))
+        rendered.append(
+            f'<article class="weight" data-scope="{scope}"><div><h3>{labels[scope]}</h3>'
+            f'<small>共 {units} 组</small></div><div><div class="band" aria-hidden="true">{bands}</div>'
+            f'<div class="counts">{text}</div></div></article>'
+        )
+    return "\n".join(rendered)
+
+
+def matrix_svg(grid, patterns):
     """A cell compares two separate relaxations. A dot marks any joint-only addition."""
     ink, muted, green, rust, neutral = "#163d35", "#50685e", "#105c52", "#df8547", "#dadfd5"
     counts = [sum(r["budget_only"] > r["time_only"] for r in grid),
@@ -66,14 +90,17 @@ def matrix_svg(grid):
     for i, mins in enumerate(range(60, 421, 30)):
         label(117.5 + i * 62, 553, f"{mins//60}:{mins%60:02}", 14, muted, "middle")
 
+    lookup = {(p["budget_yuan"], p["max_minutes"]): p for p in patterns}
     for row in grid:
         cash, mins = row["budget_yuan"], row["max_minutes"]
+        pattern = lookup[cash, mins]
         x = 102 + (mins-60)//15 * 31
         y = 128 + (3900-cash)//100 * 20
         a, b, c = row["budget_only"], row["time_only"], row["both_needed"]
         color = green if a > b else rust if a < b else neutral
         radius = 9 if color == rust else 2
-        parts.append(f'<rect data-cash="{cash}" data-mins="{mins}" x="{x}" y="{y}" width="29" '
+        parts.append(f'<rect data-cash="{cash}" data-mins="{mins}" data-outcome="{pattern["outcome_id"]}" '
+                     f'data-repeats="{pattern["repeats"]}" x="{x}" y="{y}" width="29" '
                      f'height="18" fill="{color}" rx="{radius}"><title>¥{cash:,} · 单程 {mins} 分钟　'
                      f'原有 {row["base_count"]}，单放宽金额 +{a}，单放宽时间 +{b}，'
                      f'两者都需放宽 +{c}</title></rect>')
@@ -90,16 +117,21 @@ def run(out=ROOT / "reports"):
     with closing(sqlite3.connect(":memory:")) as db:
         prepare(db)
         grid = records(db, "SELECT * FROM tradeoff_grid ORDER BY budget_yuan,max_minutes")
+        patterns = records(db, "SELECT * FROM tradeoff_patterns ORDER BY budget_yuan,max_minutes")
+        weights = records(db, "SELECT * FROM tradeoff_weights ORDER BY scope")
         routes = records(db, "SELECT * FROM route_frontiers ORDER BY total,minutes,destination")
     if len(grid) != 500 or not routes:
         raise ValueError("Expected 500 combinations and at least one feasible route")
     write_csv(out / "tradeoff_grid.csv", grid)
     write_csv(out / "route_frontiers.csv", routes)
-    svg = matrix_svg(grid)
+    write_csv(out / "tradeoff_patterns.csv", patterns)
+    write_csv(out / "tradeoff_weights.csv", weights)
+    svg = matrix_svg(grid, patterns)
     (out / "tradeoffs.svg").write_text(svg, encoding="utf-8", newline="\n")
     payload = json.dumps(routes, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     template = (ROOT / "tradeoffs.template.html").read_text(encoding="utf-8")
     page = template.replace("__MATRIX__", svg).replace("__ROUTES__", payload)
+    page = page.replace("__WEIGHTS__", weight_panel(weights))
     (out / "tradeoffs.html").write_text(page, encoding="utf-8", newline="\n")
     print(f"{len(grid)} scenarios, {len(routes)} feasible destinations, "
           f"{sum(r['on_scene_front'] for r in routes)} on theme frontiers")

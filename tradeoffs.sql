@@ -35,6 +35,46 @@ SELECT s.budget_yuan, s.max_minutes,
 FROM scenarios s LEFT JOIN scenario_choices c USING(budget_yuan,max_minutes)
 GROUP BY s.budget_yuan, s.max_minutes;
 
+-- 标识的是四组城市的完整归属。相同数量不保证名单相同，故不以四个计数分组。
+-- 用十六进制编码地名，分隔符不会和名字冲突。顺序固定，空格子也有同一个空名单。
+CREATE VIEW tradeoff_patterns AS
+WITH membership AS (
+    SELECT budget_yuan, max_minutes,
+           group_concat(required_change || ':' || hex(destination), '|') OVER (
+               PARTITION BY budget_yuan, max_minutes ORDER BY destination
+               ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+           ) AS signature,
+           row_number() OVER (PARTITION BY budget_yuan, max_minutes ORDER BY destination) AS seq
+    FROM scenario_choices
+),
+patterns AS (
+    SELECT s.budget_yuan, s.max_minutes, coalesce(m.signature,'') AS signature
+    FROM scenarios s LEFT JOIN membership m
+      ON s.budget_yuan=m.budget_yuan AND s.max_minutes=m.max_minutes AND m.seq=1
+)
+SELECT budget_yuan, max_minutes,
+       dense_rank() OVER (ORDER BY signature) AS outcome_id,
+       count(*) OVER (PARTITION BY signature) AS repeats
+FROM patterns;
+
+-- 两项单独放宽的候选数分别比较，须同时改变的城市不计作任何一方的胜出。
+CREATE VIEW tradeoff_weights AS
+WITH scored AS (
+    SELECT g.budget_yuan, g.max_minutes, p.outcome_id,
+           g.budget_only-g.time_only AS difference
+    FROM tradeoff_grid g JOIN tradeoff_patterns p USING(budget_yuan,max_minutes)
+),
+units AS (
+    SELECT 'grid' AS scope, difference FROM scored
+    UNION ALL
+    SELECT 'outcomes', difference FROM (SELECT DISTINCT outcome_id,difference FROM scored)
+    UNION ALL
+    SELECT 'short_grid', difference FROM scored WHERE max_minutes<=180
+)
+SELECT scope, count(*) AS units, sum(difference>0) AS more_budget,
+       sum(difference<0) AS more_time, sum(difference=0) AS equal_gain
+FROM units GROUP BY scope;
+
 -- b 支配 a 需要两项都不差，且至少一项严格更好。同费同时的城市都保留。
 -- 改变比较组，观察只按省钱、省时筛选会漏掉哪些主题。
 CREATE VIEW route_frontiers AS

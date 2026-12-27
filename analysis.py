@@ -100,7 +100,8 @@ def run(out=ROOT / "reports"):
         build(db)
         results = {name: records(db, f"SELECT * FROM {name} ORDER BY {order}")
                    for name, order in [("local_curve", "pct"), ("national_curve", "pct"),
-                                       ("near_misses", "pct,priority"), ("evidence_check", "basis")]}
+                                       ("reserve_weights", "pct"), ("near_misses", "pct,priority"),
+                                       ("evidence_check", "basis")]}
         for name, rows in results.items():
             header = [col[0] for col in db.execute(f"SELECT * FROM {name} LIMIT 0").description]
             with (out / (name + ".csv")).open("w", encoding="utf-8", newline="") as handle:

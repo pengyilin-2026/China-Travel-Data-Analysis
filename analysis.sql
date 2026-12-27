@@ -38,6 +38,22 @@ SELECT pct,origins,pairs,within_time,qualified,
        lag(qualified) OVER (ORDER BY pct)-qualified AS lost_vs_previous
 FROM totals;
 
+-- 用出发地区等权作为敏感性对照。原本无合格组合的地区没有保留率，不当成 0。
+CREATE VIEW reserve_weights AS
+WITH regional AS (
+    SELECT province, reserve_pct AS pct, qualified,
+           max(CASE WHEN reserve_pct=0 THEN qualified END) OVER(PARTITION BY province) AS baseline
+    FROM coverage
+), rates AS (
+    SELECT pct, count(*) AS regions, sum(baseline>0) AS defined_regions,
+           100.0*sum(qualified)/nullif(sum(baseline),0) AS by_pair,
+           avg(100.0*qualified/nullif(baseline,0)) AS by_region
+    FROM regional GROUP BY pct
+)
+SELECT pct, regions, defined_regions, round(by_pair,2) AS pair_pct,
+       round(by_region,2) AS region_pct, round(by_pair-by_region,2) AS difference_pp
+FROM rates;
+
 -- 只看原本可行、现在会用到备用金的旅行。差额按整团计算。
 CREATE VIEW near_misses AS
 SELECT pct,destination,province,total,gap,basis,transport,stay,daily,activities,

@@ -20,6 +20,29 @@ class TravelAnalysisTests(unittest.TestCase):
         self.assertEqual((row["eligible_pct"], row["retained_pct"]), (20.06, 68.55))
         self.assertEqual(self.db.execute("SELECT count(*) FROM coverage").fetchone()[0], 217)
 
+    def test_equal_regions_and_eligible_pairs(self):
+        """Both estimands use unrounded rates. Empty baselines have no vote."""
+        rows = self.db.execute("SELECT * FROM coverage").fetchall()
+        base = {r["province"]: r["qualified"] for r in rows if r["reserve_pct"] == 0}
+        checks = list(self.db.execute("SELECT * FROM reserve_weights ORDER BY pct"))
+        self.assertEqual(len(checks), 7)
+        for w in checks:
+            by_name = {r["province"]: r["qualified"] for r in rows if r["reserve_pct"] == w["pct"]}
+            pooled = 100 * sum(by_name.values()) / sum(base.values())
+            region_rates = [100 * by_name[p] / n for p, n in base.items() if n]
+            separate = sum(region_rates) / len(region_rates)
+            self.assertEqual((w["regions"], w["defined_regions"]), (31, len(region_rates)))
+            self.assertEqual(w["pair_pct"], round(pooled, 2))
+            self.assertEqual(w["region_pct"], round(separate, 2))
+            self.assertEqual(w["difference_pp"], round(pooled - separate, 2))
+        self.assertEqual(tuple(checks[2]), (10, 31, 31, 68.55, 66.32, 2.23))
+        self.db.execute("UPDATE coverage SET qualified=0 WHERE province='上海'")
+        w = self.db.execute("SELECT * FROM reserve_weights WHERE pct=10").fetchone()
+        self.assertEqual((w["regions"], w["defined_regions"]), (31, 30))
+        self.db.execute("UPDATE coverage SET qualified=0")
+        w = self.db.execute("SELECT * FROM reserve_weights WHERE pct=10").fetchone()
+        self.assertEqual(tuple(w), (10, 31, 0, None, None, None))
+
     def test_report_from_counts(self):
         """Use source counts to avoid double rounding 54.445... via 54.45."""
         findings = (ROOT / "reports" / "findings.md").read_text(encoding="utf-8")
@@ -91,6 +114,7 @@ class TravelAnalysisTests(unittest.TestCase):
             ElementTree.parse(out / "budget.svg")
             html=(out / "dashboard.html").read_text(encoding="utf-8")
             data=json.loads(html.split('type="application/json">')[1].split('</script>')[0])
+            self.assertEqual(data["reserve_weights"][2]["difference_pp"], 2.23)
             for row in data["local_curve"]:
                 total = sum(r["total"]<=row["available"] for r in data["routes"])
                 self.assertEqual(total, row["qualified"])

@@ -49,6 +49,27 @@ td,th{padding:9px 10px;border-bottom:1px solid var(--rule)}
 th{background:#f0f3eb;position:sticky;top:0}
 td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
 .choices{max-height:365px}
+#matrix.isolated rect[data-cash]:not(.same){opacity:.13}
+#matrix.isolated rect[data-cash]:not(.same) + circle{opacity:.16}
+#matrix.isolated rect.same:not(.selected){stroke:#132d26;stroke-width:2}
+.patterns{justify-content:flex-start;margin-top:14px}
+#repetition{color:var(--muted);font-size:14px}
+#weights{display:grid;gap:10px;margin:18px 0}
+article.weight{border-top:none;border-radius:12px;display:grid;grid-template-columns:minmax(175px,25%) 1fr;gap:8px 24px;align-items:center;color:var(--ink)}
+.band{display:flex;overflow:hidden;height:13px;border-radius:5px}
+.band i:nth-child(1){background:#105c52}
+.band i:nth-child(2){background:#df8547}
+.band i:nth-child(3){background:#dadfd5}
+.counts{display:flex;gap:4px 16px;flex-wrap:wrap;justify-content:space-between;margin-top:6px;font-size:14px}
+.counts span{white-space:nowrap}
+.counts b{font-size:17px}
+.counts span:first-child b{color:var(--teal)}
+.counts span:nth-child(2) b{color:var(--rust)}
+@media(max-width:760px){
+ article.weight{display:block}
+ .weight>div:first-child{display:flex;gap:4px 8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:9px}
+ .counts{gap:0;font-size:13px}.counts small{display:block;font-size:12px}
+}
 footer{padding:0 5px 35px}a{color:var(--teal)}
 @media(max-width:760px){
  .fields,.groups{grid-template-columns:1fr;gap:12px}
@@ -97,6 +118,17 @@ footer{padding:0 5px 35px}a{color:var(--teal)}
 <p class="hint">点选色块或拖动页顶滑杆切换条件。黄色边框标出当前组合。500 格是门槛的组合数，不能当作 500 名旅行者。</p>
 <div class="scroll" role="region" aria-label="金额与时间门槛矩阵，可横向滚动" tabindex="0" id="matrix">__MATRIX__</div>
 <p id="selectedCase" aria-live="polite"></p>
+<div class="row patterns">
+<button id="isolate" type="button" aria-pressed="false" aria-controls="matrix">突出相同名单</button>
+<button id="duplicate" type="button">看重复 24 次的例子</button>
+<span id="repetition" role="status"></span>
+</div>
+</section>
+<section id="sensitivity">
+<h2>换个计数单位，结论就变了</h2>
+<p>逐格统计时，加钱占优。合并重复结果后，加时占优。下图按新增城市数比较两种调整，只有原可选、只加钱、只加时、两项都要的四份城市名单完全相同才合并。</p>
+<div id="weights">__WEIGHTS__</div>
+<p class="hint">部分低预算组合即使再放宽时间，能选的城市也一样。逐格统计会反复计入这些结果。最后一行限制起始单程上限，仍逐格统计。三行都是模拟对照，实际搜索频次未知。百分比各保留一位小数，合计可能略有出入。</p>
 </section>
 <section>
 <div class="row">
@@ -142,6 +174,17 @@ function splitChoices(rows,cash,mins){
  }
  return {groups,expanded};
 }
+let isolated=false;
+function highlight(cell){
+ const id=cell.dataset.outcome;
+ $('matrix').classList.toggle('isolated',isolated);
+ for(const el of $('matrix').querySelectorAll('rect[data-cash]')){
+  el.classList.toggle('same',isolated&&el.dataset.outcome===id);
+ }
+ $('isolate').setAttribute('aria-pressed',String(isolated));
+ $('isolate').textContent=isolated?'恢复全部颜色':'突出相同名单';
+ $('repetition').textContent='相同的四份名单在 500 格中出现 '+cell.dataset.repeats+' 次。';
+}
 function render(){
  const cash=Number($('cash').value),mins=Number($('mins').value);
  const {groups,expanded}=splitChoices(routes,cash,mins);
@@ -168,7 +211,9 @@ function render(){
  if(previous)previous.classList.remove('selected');
  const cell=$('matrix').querySelector('[data-cash="'+cash+'"][data-mins="'+mins+'"]');
  cell.classList.add('selected');
- $('selectedCase').textContent=cell.querySelector('title').textContent;
+ highlight(cell);
+ const one=expanded.length===1?'。放宽后仅有'+expanded[0].destination+'符合条件。':'';
+ $('selectedCase').textContent=cell.querySelector('title').textContent+one;
  const key=$('front').value;
  const selected=expanded.filter(r=>!key || r[key]);
  $('explanation').textContent=key?'在 '+expanded.length+' 个候选中，有 '+selected.length+' 个处于费用与时间的帕累托前沿。':'同时满足新门槛的共有 '+expanded.length+' 个目的地。';
@@ -184,6 +229,12 @@ function setCase(cash,mins){
  render();
 }
 $('cash').oninput=$('mins').oninput=$('front').onchange=render;
+$('isolate').onclick=()=>{isolated=!isolated;render()};
+$('duplicate').onclick=()=>{
+ isolated=true;
+ setCase(2000,75);
+ $('matrix').scrollLeft=0;
+};
 $('matrix').onclick=e=>{
  const data=e.target.dataset;
  if(data && data.cash)setCase(data.cash,data.mins);

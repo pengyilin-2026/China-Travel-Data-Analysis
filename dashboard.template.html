@@ -53,6 +53,11 @@ footer{padding:18px 4px}footer p{margin:.3em 0}a{color:var(--green)}
 <section><h2>全国样本</h2><small>可选组合数，按出发省份汇总后求和</small><div id="nation"></div></section>
 </div>
 <section>
+<h2>如果每个出发地区都只占一票呢？</h2>
+<p id="weights" aria-live="polite"></p>
+<small>主指标给每个原可选组合相同权重。对照值先求各地保留率再取平均，原可选数为零的地区不参与平均。两者都没有用真实客流加权。</small>
+</section>
+<section>
 <div class="head"><h2>上饶出发的费用明细</h2><div><button id="lost" aria-pressed="true">需再省一点</button> <button id="kept" aria-pressed="false">留足备用金</button></div></div>
 <p id="note"></p>
 <small id="shortTrips"></small>
@@ -103,6 +108,13 @@ function render(){
    stats('全国原方案保留率',(100*n.qualified/N[0].qualified).toFixed(1)+'%','基数为 '+fmt(N[0].qualified)+' 组')
  );
  bars(L,'local',pct);bars(N,'nation',pct);
+ const w=data.reserve_weights.find(row=>row.pct===pct);
+ const pp=w.difference_pp;
+ const rate=value=>value===null?'未定义':value.toFixed(2)+'%';
+ const gap=pp===null?'本档没有可比较的基数。':pp===0?'两种口径相同。':
+   '地区等权后'+(pp>0?'低':'高')+' '+Math.abs(pp).toFixed(2)+' 个百分点。';
+ $('weights').textContent='预留 '+pct+'% 时，全国原可选组合保留率为 '+rate(w.pair_pct)+'。按 '+w.defined_regions+
+   ' 个出发地区等权，保留率为 '+rate(w.region_pct)+'。'+gap;
  $('lost').setAttribute('aria-pressed',showLost);$('kept').setAttribute('aria-pressed',!showLost);
  const rows=data.routes.filter(r=>(r.total>l.available)===showLost);
  const withinThree=rows.filter(r=>r.hours_display<=3).length;
