@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多住一晚的代价 · 山河有约模拟分析</title>
+<style>
+:root{--ink:#183e35;--muted:#53685f;--jade:#126553;--red:#a84929;--line:#dce2d8;--paper:#fffefa;--serif:"Noto Serif SC","Songti SC",SimSun,serif}
+*{box-sizing:border-box}
+body{background:#f5f3eb;color:var(--ink);font:16px/1.58 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;margin:0}
+main,header>div{width:min(93%,1060px);margin:auto}
+header{background:linear-gradient(115deg,#0c392e,#205d50);color:#fffdf4;padding:26px 0 54px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--serif)}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);margin:4px 0}
+h2{font-size:1.3rem;line-height:1.4}
+header small{color:#ffdbb3;letter-spacing:.08em}
+header p{color:#e0efe5;font-size:.95rem}
+main{margin-top:-32px;margin-bottom:36px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:21px 24px;margin-bottom:16px}
+.row,.tags,.legend,.control{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.tags,.legend{justify-content:flex-start}
+button,select{min-height:37px;background:#fffefa;border:1px solid #cbd8cd;color:var(--ink);font-size:.89rem;padding:6px 11px;cursor:pointer;border-radius:8px;font-family:inherit}
+button:hover{border-color:var(--jade)}
+button[aria-pressed="true"]{background:var(--jade);color:white;border-color:var(--jade)}
+:focus-visible{outline:3px solid #d48141;outline-offset:3px}
+input[type=range]{width:100%;accent-color:var(--jade);margin:7px 0;cursor:pointer}
+label{font-weight:650}
+output{color:var(--red);font-size:1.45rem;font-weight:750}
+.muted,small,footer,.legend,.detail{color:var(--muted);font-size:.885rem}
+.control .muted{margin-left:auto}
+#sliderText{font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:26px;align-items:stretch;margin-top:20px}
+.chart{min-width:0}
+.legend{gap:14px}
+.legend i{display:inline-block;width:22px;border-top:3px solid var(--jade);margin-right:6px;vertical-align:middle}
+.legend span+span i{border-top:3px dashed var(--red)}
+svg{width:100%;display:block;overflow:visible}
+svg text{fill:var(--muted);font-size:13px;font-family:inherit}
+.callout{background:#eff2e8;border-radius:13px;padding:17px 19px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.callout h2{font-size:1rem}
+.callout .big{color:var(--jade);font:700 clamp(1.85rem,3.6vw,2.3rem)/1.3 var(--serif)}
+.callout .split{padding-top:10px;margin-top:5px;border-top:1px solid #d1dbcb}
+strong.red{color:var(--red)}
+#impact{color:var(--ink);font-weight:600;font-size:.94rem}
+#next{margin-top:8px;background:#e5efe6;color:var(--jade);font-weight:650}
+#next:hover{border-color:var(--jade)}
+#groups{margin:12px 0}
+#groups button:disabled{cursor:default;opacity:.7}
+#names{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#names button{font-size:.88rem;padding:4px 9px;min-height:32px}
+#names button[aria-pressed="true"]{background:#e4eee6;border-color:var(--jade);color:var(--jade);font-weight:700}
+.case{border-top:1px solid var(--line);margin-top:13px;padding-top:14px}
+.case h3{font-size:1.13rem}
+.price{color:var(--jade);font-weight:700}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:11px 0}
+.metrics div{background:#f5f3eb;border-radius:10px;padding:10px 13px}
+.metrics b,.metrics span{display:block}
+.metrics b{font-size:1.05rem}
+.metrics span{font-size:.84rem;color:var(--muted)}
+.case .muted{margin-top:5px}
+details{margin-top:13px;font-size:.92rem;color:var(--muted)}
+summary{color:var(--ink);cursor:pointer;font-weight:700}
+details p{margin-top:7px}
+footer{padding:8px 5px;line-height:1.8}
+@media(max-width:760px){
+ .grid{grid-template-columns:minmax(0,1fr);gap:13px;margin-top:15px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .box{padding:16px 15px}
+ header{padding-top:20px}
+ .control .muted{order:3;margin-left:0}
+ button{padding-inline:8px}
+ svg text{font-size:17px}
+ .legend{gap:9px;font-size:.82rem}
+ .callout{padding:14px}
+ .callout .big{font-size:1.75rem}
+ h2{font-size:1.19rem}
+}
+</style>
+</head>
+<body>
+<header><div>
+ <small>山河有约　/　预算敏感性分析</small>
+ <h1>多住一晚，能保留多少选择？</h1>
+ <p>上饶出发 · 两人合计 4,000 元 · 配对 105 座城市的模拟方案</p>
+</div></header>
+<main>
+<noscript>请启用浏览器脚本体验试算。三天留出 400 元后有 46 城可选，四天保留相同余量后剩 15 城。</noscript>
+<section class="box" aria-label="可用额度与入选城市">
+ <div class="control"><label for="cap">四天三晚可用额</label><output for="cap" id="amount"></output>
+ <span class="muted" id="sliderText"></span></div>
+ <input id="cap" type="range" min="3600" max="4000" value="3690" step="1">
+ <div class="tags" id="presets" role="group" aria-label="代表性额度">
+  <button data-limit="3600">留足一成</button><button data-limit="3690">保住一半</button>
+  <button data-limit="3904">南京的误差</button><button data-limit="3980">厦门换玩法</button>
+  <button data-limit="4000">全额可用</button>
+ </div>
+ <div class="grid">
+  <div class="chart">
+   <div class="legend"><span><i></i>四日模拟方案</span><span><i></i>按三日均价外推</span></div>
+   <svg id="curve" role="img" aria-label="横轴是四日可用额度，纵轴是入选城市数" viewBox="0 0 550 233"></svg>
+   <p id="impact"></p>
+   <button id="next" type="button" hidden>看下一档</button>
+  </div>
+  <aside class="callout" role="status" aria-live="polite" aria-atomic="true">
+   <h2>三天两晚 → 四天三晚</h2>
+   <small>三日可用固定为 3,600 元</small>
+   <div class="big" id="retained"></div>
+   <p class="detail" id="exits"></p>
+   <p class="split" id="miss"></p>
+   <p class="detail" id="freeze"></p>
+  </aside>
+ </div>
+</section>
+<section class="box">
+ <div class="row"><h2>逐城核对费用变化</h2><small>以同一座城市的三日方案为基准</small></div>
+ <div id="groups" class="tags" role="group" aria-label="按结果筛选"></div>
+ <div id="names" role="group" aria-label="选择城市"></div>
+ <div class="case" aria-live="polite" aria-atomic="true">
+  <div class="row"><h3 id="city"></h3><span class="price" id="price"></span></div>
+  <div class="metrics" id="breakdown"></div>
+  <p id="why"></p>
+  <p class="muted" id="context"></p>
+ </div>
+ <details><summary>外推、重新估价和误差分别怎么算？</summary>
+  <p>三天原名单固定为总额不超过 3,600 元、单程不超过 7.5 小时的 46 城。四天单程上限为 10 小时。四天的可用额可以从 3,600 元调到 4,000 元，按整元检查，刚好够也入选。</p>
+  <p>均价外推把三天总额加上原住宿的一半和原吃行的三分之一，沿用原活动费。中间一步只替换为四天住宿和吃行。最后采用四日活动费，得到完整的四日模拟方案。用分数比较门槛，界面最多显示到分。</p>
+  <p>相对四日模拟方案，外推入选却实际未入选的叫多算，外推没入选却能入选的叫漏算。两类差异按全部 105 城比较。金额说明规划模拟之间的差异，不用于衡量真实预订准确率。</p>
+ </details>
+</section>
+<footer>两档天数分别按总预算 4,000 元选定玩法。移动滑块只重筛固定费用，不重新选线。往返费用和单程时长在三日与四日之间保持不变。两地之间的估时无法保证有对应班次。没有实际订单或实时价格。</footer>
+</main>
+<script>
+'use strict';
+const pairs=/*PAIRS*/;
+const $=id=>document.getElementById(id);
+const yuan=n=>'¥'+n.toLocaleString('zh-CN',{maximumFractionDigits:2});
+const original=r=>r.ok3&&r.cost3<=3600;
+const originalCount=pairs.filter(original).length;
+function compare(limit){
+ const kept=[],lost=[],extra=[],missed=[],gained=[],different=[];
+ let projected=0;
+ for(const r of pairs){
+  const in3=original(r),in4=r.ok4&&r.cost4<=limit;
+  const guess=r.ok4&&r.forecast6<=limit*6;
+  const fixed=r.ok4&&r.cost4-r.extra_activities<=limit;
+  if(in3)(in4?kept:lost).push(r);
+  else if(in4)gained.push(r);
+  if(guess)projected++;
+  if(guess&&!in4)extra.push(r);
+  if(!guess&&in4)missed.push(r);
+  if(!!guess!==!!fixed)different.push(r);
+ }
+ return {limit,kept,lost,gained,extra,missed,different,projected,total:kept.length+gained.length};
+}
+const x=n=>44+(n-3600)*1.18,y=n=>201-n*4.32;
+const curve=Array.from({length:401},(_,i)=>{
+ const {total,projected}=compare(3600+i);
+ return {total,projected};
+});
+function axes(){
+ const line=k=>curve.reduce((path,row,i)=>{
+  if(!i)return 'M'+x(3600)+' '+y(row[k]);
+  if(row[k]===curve[i-1][k])return path;
+  return path+' H'+x(3600+i)+' V'+y(row[k]);
+ },'')+' H'+x(4000);
+ let svg='<title>可用额增加时，均价外推与四日模拟得到的入选城市数</title>';
+ for(let v=0;v<=40;v+=10)svg+=`<line x1="44" x2="516" y1="${y(v)}" y2="${y(v)}" stroke="#d6e0d7"/><text x="33" y="${y(v)+5}" text-anchor="end">${v}</text>`;
+ for(let n=3600;n<=4000;n+=100)svg+=`<text x="${x(n)}" y="224" text-anchor="middle">${yuan(n)}</text>`;
+ svg+=`<path d="${line('projected')}" stroke="#ae512e" stroke-width="2.5" stroke-dasharray="6 4" fill="none"/>
+ <path d="${line('total')}" stroke="#136454" stroke-width="3.6" fill="none"/>
+ <g id="markers"></g>`;
+ $('curve').innerHTML=svg;
+}
+const groupNames={extra:'外推多算',missed:'外推漏算',kept:'仍可选',lost:'超出条件',gained:'新增'};
+let group='kept',current,chosen='湖州';
+function showCity(r){
+ chosen=r.destination;
+ for(const btn of $('names').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.textContent===chosen));
+ $('city').textContent=chosen+' · 双人合计';
+ $('price').textContent=yuan(r.cost3)+' → '+yuan(r.cost4);
+ const fmt=d=>(d>0?'+':d<0?'−':'')+yuan(Math.abs(d));
+ $('breakdown').innerHTML=[['住宿',r.extra_stay],['餐饮与市内',r.extra_daily],['门票与体验',r.extra_activities],['总变化',r.cost4-r.cost3]]
+  .map(([name,d])=>`<div><span>${name}</span><b>${fmt(d)}</b></div>`).join('');
+ const limit=current.limit,gap=limit-r.cost4;
+ $('why').textContent='均价外推 '+yuan(r.forecast6/6)+'，换成四天住宿与吃行后 '+yuan(r.cost4-r.extra_activities)+'，再更新活动费后 '+yuan(r.cost4)+'。';
+ let tip=gap===0?'刚好用完本档额度。':gap<0?'距本档额度还差 '+yuan(-gap)+'。':'本档额度还剩 '+yuan(gap)+'。';
+ if(chosen==='厦门')tip+='四日模拟按原总预算换了玩法，活动费少了 130 元。';
+ if(chosen==='南京')tip+='四天吃行较按原均价外推多约 6.67 元，在 3,904 至 3,909 元时就会改变名单。';
+ $('context').textContent=tip;
+}
+function selectGroup(key,name){
+ if(!current[key]?.length)return;
+ group=key;
+ for(const b of $('groups').querySelectorAll('button')){
+  const k=b.dataset.group;
+  b.textContent=groupNames[k]+' '+current[k].length;
+  b.disabled=!current[k].length;
+  b.setAttribute('aria-pressed',String(k===group));
+ }
+ const host=$('names');
+ host.replaceChildren();
+ for(const r of current[key]){
+  const button=document.createElement('button');
+  button.textContent=r.destination;
+  button.onclick=()=>showCity(r);
+  host.append(button);
+ }
+ showCity(current[key].find(r=>r.destination===name)||current[key][0]);
+}
+function update(limit,preset=false){
+ const s=current=compare(limit);
+ $('cap').value=limit;
+ $('cap').setAttribute('aria-valuetext',limit+' 元，可留 '+(4000-limit)+' 元');
+ $('amount').textContent=yuan(limit);
+ $('sliderText').textContent='动用备用金 '+yuan(limit-3600)+' · 余 '+yuan(4000-limit);
+ for(const b of $('presets').querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.limit)===limit));
+ $('retained').textContent=originalCount+' 城 → '+s.total+' 城';
+ $('exits').textContent='原名单保留 '+s.kept.length+' 城，退出 '+s.lost.length+' 城。新增 '+s.gained.length+' 城。';
+ $('miss').innerHTML=`均价外推有 <b>${s.projected}</b> 城。对照四日方案，<strong class="red">多算 ${s.extra.length} 城，漏算 ${s.missed.length} 城。</strong>`;
+ $('freeze').textContent=s.different.length?'仅替换住宿与吃行，就会改变 '+s.different.length+' 城的判断。':'仅替换住宿与吃行，外推名单未变。差别出现在活动费更新后。';
+ const next=curve.findIndex((r,i)=>i>limit-3600&&r.total>s.total);
+ const newly=pairs.filter(r=>r.ok4&&r.cost4===3600+next&&r.cost4>limit);
+ $('next').hidden=!newly.length;
+ if(newly.length){
+  $('impact').textContent='再动用 '+yuan(3600+next-limit)+' 可增加 '+newly.length+' 城，备用金剩 '+yuan(400-next)+'。';
+  $('next').textContent='试试 '+yuan(3600+next)+' · '+newly.map(r=>r.destination).join('、')+' ›';
+  $('next').onclick=()=>{
+   update(3600+next);
+   selectGroup(original(newly[0])?'kept':'gained',newly[0].destination);
+   if($('next').hidden)$('cap').focus();
+  };
+ }else{
+  $('next').onclick=null;
+  $('impact').textContent='用完 400 元备用金，仍有 '+s.lost.length+' 城超额。';
+ }
+ $('markers').innerHTML=`<path d="M${x(limit)} 15 V201" stroke="#737f72" stroke-dasharray="2 3"/>`+
+  [[s.total,'#126553'],[s.projected,'#a84929']].map(([v,c])=>`<circle cx="${x(limit)}" cy="${y(v)}" r="5.5" fill="${c}" stroke="white" stroke-width="2"/>`).join('');
+ $('curve').setAttribute('aria-label',limit+' 元下，四日模拟入选 '+s.total+' 城，均价外推 '+s.projected+' 城。');
+ if(preset&&limit===3904)selectGroup('extra','南京');
+ else if(preset&&limit===3980)selectGroup('missed','厦门');
+ else if(preset&&limit===4000)selectGroup('lost','南京');
+ else if(preset&&limit===3600)selectGroup('extra','湖州');
+ else if(preset)selectGroup('kept','湖州');
+ else selectGroup(s[group].length?group:'kept',chosen);
+}
+for(const key of Object.keys(groupNames)){
+ const b=document.createElement('button');
+ b.dataset.group=key;b.onclick=()=>selectGroup(key);
+ $('groups').append(b);
+}
+for(const b of $('presets').querySelectorAll('button'))b.onclick=()=>update(Number(b.dataset.limit),true);
+$('cap').oninput=e=>update(Number(e.target.value));
+axes();update(3690,true);
+</script>
+</body>
+</html>

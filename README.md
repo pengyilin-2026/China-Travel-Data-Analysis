@@ -13,6 +13,7 @@
 | 选目的地 | [只看前四张卡片，会漏掉哪种风景？](reports/ranking.md) | [换城前后](reports/ranking.html) |
 | 和朋友商量 | [合计够用，平摊后谁会超支？](reports/meet.md) | [双人试算](reports/meet.html) |
 | 旅行后对账 | [一项没报，能否判断整趟超支？](reports/calibration.md) | [逐笔揭晓](reports/calibration.html) |
+| 再看假期长短 | [多住一晚，怎样保住一半目的地？](night-notes.md) | [逐元试算与误差](reports/night.html) |
 
 [数据字典](data/README.md)记录了各项研究的输入与适用范围。所有数据均为模拟样例。
 
@@ -46,9 +47,13 @@ S04 的门票已确认免费，S07 的门票还没报。两张模拟账单目前
 
 [对账研究](reports/calibration.md)先用可见金额划分「已超支、未超支、待核」，再用单独保存的模拟答案评估判断。12 张人工账单中，把 7 个缺报金额填成零会漏掉 3 张超支。保留空栏会暂缓判断 5 张，其中 3 张只差住宿。这些缺项是刻意设计的，不能由此推断真实漏报率。
 
+## 多住一晚，怎样保住一半目的地？
+
+同一批城市改成四天三晚，仍留 400 元备用金时，原来的 46 城只剩 15 城。四日可用额从 3,689 增加到 3,690 元，湖州、绍兴同时入选，恰好保留 23 城。用三日均价外推会得到 29 城。[配对研究](night-notes.md)逐城拆解了住宿、吃行与活动费变化，另检查了均价外推在 401 档额度上的误差。
+
 ## 复现
 
-只看结果可以下载仓库，双击 `reports/dashboard.html`、`reports/tradeoffs.html`、`reports/ranking.html`、`reports/meet.html` 或 `reports/calibration.html`，无需联网。GitHub 代码页仅显示文件内容。
+只看结果可以下载仓库，双击 `reports/dashboard.html`、`reports/tradeoffs.html`、`reports/ranking.html`、`reports/meet.html`、`reports/calibration.html` 或 `reports/night.html`，无需联网。GitHub 代码页仅显示文件内容。
 
 使用 Python 3.10+ 和自带的 SQLite 3.25+。在仓库根目录执行以下命令，无需安装第三方库。
 
@@ -58,10 +63,11 @@ python tradeoffs.py
 python ranking.py
 python meet.py
 python calibration.py
+python night.py
 python -m unittest -v
 ```
 
-前三项的输入是 [105 条上饶出发明细](data/routes.csv) 和 [217 条省级汇总](data/coverage.csv)。分析程序校验数据、建立内存数据库，计算费用缺口、保留率和不同门槛下的新增选项，生成 CSV、SVG 与单文件交互看板。前三项研究共用输入校验，金额与时间取舍、前四张卡片的比较只用上饶明细。第四项改用独立的 [13 行模拟分组与 6 行对照](meet-notes.md)，按两位旅伴的条件分别核算。第五项使用独立的 [12 张人工账单与 7 个隐藏金额](calibration-notes.md)。有 Node.js 时会额外执行对账页交互测试，核对 128 种揭晓状态和 3 种缺报处理方法。数据快照和生成结果都放在仓库里，方便逐项核对。
+前三项的输入是 [105 条上饶出发明细](data/routes.csv) 和 [217 条省级汇总](data/coverage.csv)。分析程序校验数据、建立内存数据库，计算费用缺口、保留率和不同门槛下的新增选项，生成 CSV、SVG 与单文件交互看板。前三项研究共用输入校验，金额与时间取舍、前四张卡片的比较只用上饶明细。第四项改用独立的 [13 行模拟分组与 6 行对照](meet-notes.md)，按两位旅伴的条件分别核算。第五项使用独立的 [12 张人工账单与 7 个隐藏金额](calibration-notes.md)。第六项将三日明细与同一批城市的[四日快照](data/night4.csv)逐城配对。有 Node.js 时会额外执行对账页和假期试算页的交互测试，核对 128 种揭晓状态、3 种缺报处理方法和 401 档可用额度。数据快照和生成结果都放在仓库里，方便逐项核对。
 
 | 分析问题 | 实现与产出 |
 | --- | --- |
@@ -76,6 +82,7 @@ python -m unittest -v
 | 只展示四张卡片，增加风景种类要付出什么代价？ | [排序 SQL](ranking.sql) · [逐张卡的取舍](reports/ranking_cards.csv) · [独立校验](test_ranking.py) |
 | 平摊后仍有人超支怎么办？ | [约束与分组](meet-notes.md) · [15 组决策条件](reports/meet_grid.csv) · [独立穷举](test_meet.py) |
 | 未报金额与零支出混淆会漏掉几次超支？ | [判断 SQL](calibration.sql) · [逐单复核](reports/calibration_bills.csv) · [误判对照](reports/calibration_policies.csv) |
+| 多住一晚能用三日均价直接外推吗？ | [配对 SQL](night.sql) · [额度对照](reports/night_grid.csv) · [看板生成](night.py) · [逐城校验](test_night.py) |
 
 ## 范围与来源
 

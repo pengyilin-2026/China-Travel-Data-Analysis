@@ -43,3 +43,11 @@
 !/data/calibration.csv
 !/data/calibration_key.csv
 !/reports/calibration.html
+!/night.py
+!/night.sql
+!/night.template.html
+!/night-notes.md
+!/test_night.py
+!/test_night_page.cjs
+!/data/night4.csv
+!/reports/night.html
