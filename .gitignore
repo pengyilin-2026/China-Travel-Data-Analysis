@@ -67,6 +67,13 @@
 !/reports/switches.html
 !/reports/index.html
 !/test_portal.cjs
+!/shock/
+!/shock/README.md
+!/shock/run.py
+!/shock/shock.sql
+!/shock/grid.csv
+!/shock/losses.csv
+!/test_shock.py
 !/groups/
 !/groups/README.md
 !/groups/reference.sql
