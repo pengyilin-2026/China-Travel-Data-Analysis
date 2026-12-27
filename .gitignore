@@ -3,6 +3,8 @@
 !/.gitattributes
 !/README.md
 !/analysis.py
+!/reproduce.py
+!/test_reproduce.py
 !/charts.py
 !/dashboard.template.html
 !/analysis.sql
