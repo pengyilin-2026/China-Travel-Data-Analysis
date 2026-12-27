@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多加 1 元，怎么少了一个选择？ · 旅行预算实验</title>
+<style>
+:root{color-scheme:light;--ink:#123c35;--muted:#4c655e;--line:#d3d8ca;--paper:#f7f6ee;--leaf:#176854;--red:#9f3928;--serif:"Songti SC","STSong","SimSun",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(1060px,91%);margin:0 auto;padding:22px 0 42px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{font-size:.87rem;color:var(--muted);letter-spacing:.05em}
+header{border-bottom:1px solid var(--line);padding-bottom:12px}header b{color:var(--ink);letter-spacing:.14em}header b:before{content:"旅";display:inline-block;background:var(--red);border-radius:4px;color:white;font:700 19px/30px var(--serif);width:30px;text-align:center;margin-right:10px}
+h1,h2,h3,p{margin:0}h1,h2{font-family:var(--serif)}h1{font-size:clamp(1.9rem,4.5vw,3.1rem);line-height:1.3;margin:24px 0 10px;text-wrap:balance}
+h2{font-size:1.3rem}p{color:var(--muted);text-wrap:pretty}.lead{max-width:850px}
+.grid{display:grid;grid-template-columns:32% minmax(0,1fr);margin:23px 0;border-radius:18px;overflow:hidden;box-shadow:0 6px 18px #18453809}
+.controls{background:var(--ink);color:#fffcf0;padding:23px 25px}.controls p{color:#e5ebd8}
+output{font:bold 2.45rem/1.3 Georgia,serif;letter-spacing:.01em;color:#f3e5bc}
+input{width:100%;accent-color:#f6dc98;cursor:pointer;min-height:32px;margin:4px 0 0}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #b7c9b5;background:transparent;border-radius:10px;min-height:43px}
+button{padding:4px 12px}button:hover{border-color:white}button[aria-pressed=true]{color:var(--ink);background:#f3e5bc}
+select{background:#f8f5eb;color:var(--ink);padding:5px 7px;min-width:83px}
+label{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:6px}
+.row label{margin:0}.quick{display:flex;gap:8px;margin:8px 0 18px}.quick button{flex:1}.note{font-size:.89rem}
+.focus{background:white;padding:24px 32px;border:1px solid var(--line);border-left:0;border-radius:0 18px 18px 0}
+#signal{font-weight:700;font-size:.95rem;color:var(--red)}#signal.good{color:var(--leaf)}
+#counts{font:700 2rem/1.45 var(--serif);margin:6px 0}#reason{min-height:54px}
+.plot{margin-top:18px;position:relative}.bandhead{font-size:.9rem;margin:11px 0 5px;gap:8px}.bandhead span{font-size:.82rem;color:var(--muted)}
+.strip{display:flex;position:relative;height:30px;border-radius:6px;overflow:hidden;background:#edf0ec}
+.strip span{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;background:repeating-linear-gradient(135deg,#f3ddce 0 4px,#f8e8dc 4px 8px);color:#753627;font-weight:700;font-size:.9rem}
+.strip .all{background:#24715b;color:white}.strip span+span{border-left:1px solid #fffcf0}
+.marker{width:3px;position:absolute;top:0;height:100%;background:linear-gradient(#171715 0 6px,transparent 6px 24px,#171715 24px);transform:translateX(-50%)}
+.axis{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend{font-size:.84rem;margin-top:4px}
+details{padding:13px 0;border-top:1px solid var(--line)}summary{font-weight:bold;cursor:pointer;min-height:40px;padding-top:6px}
+table{border-collapse:collapse;width:100%;margin:8px 0 10px;font-size:.96rem;font-variant-numeric:tabular-nums}
+td,th{padding:9px 7px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+tbody tr.active{background:#e0ede4;font-weight:bold}.method{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;padding:10px 0}
+.method p{font-size:.94rem}.method strong{color:var(--ink)}
+footer{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+:focus-visible{outline:3px solid #e9973d;outline-offset:2px}
+@media(max-width:790px){
+ .grid{grid-template-columns:1fr;margin:18px 0}.controls,.focus{padding:18px 21px}.focus{border-left:1px solid var(--line);border-radius:0 0 18px 18px}
+ .options{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}.options label{margin:0;font-size:.9rem}.options select{min-width:auto}
+ .quick{margin:0 0 12px}.quick button{padding:4px}output{font-size:2rem}#counts{font-size:clamp(1.15rem,5.85vw,1.65rem);text-wrap:balance}
+ .note{margin-top:9px}.method{grid-template-columns:1fr}.bandhead{gap:2px}h1{margin-top:17px}header,footer{gap:4px}
+ td,th{font-size:.85rem;padding:7px 2px}#reason{min-height:0}
+}
+@media(max-width:365px){.controls,.focus{padding:16px 14px}.options{gap:6px}.options label{font-size:.85rem}select{padding:5px 2px}}
+@media print{.grid{display:block}.controls{background:transparent;color:var(--ink);border:1px solid var(--line)}output,.controls p{color:inherit}.quick,input{display:none}.strip{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header><b>旅行预算实验</b><span>选线顺序 · 4 条虚构报价</span></header>
+<h1>多加 1 元，怎么少了一个选择？</h1>
+<p class="lead">试着从 119 元调到 120 元。A 会换成快线，省下 30 分钟，多花 40 元。若想留两成备用金，这次升级会让 A 暂时退出。三个候选各算一趟，每次只选一处。</p>
+<section class="grid" aria-label="预算试算">
+<div class="controls">
+ <div class="row"><label for="budget">总预算</label><output for="budget" id="amount">¥120</output></div>
+ <input id="budget" type="range" min="100" max="180" step="1" value="120" aria-label="总预算，单位元">
+ <div class="quick"><button id="left" aria-label="设为 119 元">119</button><button id="edge" aria-label="设为 120 元">120</button><button id="right" aria-label="设为 150 元">150</button></div>
+ <div class="options">
+  <label>预留比例<select id="reserve"><option value="0">0%</option><option value="10">10%</option><option value="20" selected>20%</option><option value="25">25%</option><option value="30">30%</option></select></label>
+  <label>B 的费用<select id="price"><option value="88" selected>88 元</option><option value="100">100 元</option></select></label>
+ </div>
+ <p class="note" style="margin-top:16px">每条路线单程限 90 分钟。试把 B 调为 100 元，看看固定线路会低估多少预算。</p>
+</div>
+<div class="focus">
+ <div role="status" aria-live="polite" aria-atomic="true">
+  <p id="signal"></p><h2 id="counts"></h2><p id="reason"></p>
+ </div>
+ <div class="plot" id="plot"></div>
+ <div class="axis" aria-hidden="true"><span>¥100</span><span>¥120</span><span>¥140</span><span>¥160</span><span>¥180</span></div>
+ <p class="legend">每格数字为可选数量，实色为全部入选，上下短线标出当前预算。</p>
+</div>
+</section>
+<details open>
+<summary>查看每段预算的选线结果</summary>
+<table aria-label="分段结果，数字为符合的候选数">
+<thead><tr><th>预算（元）</th><th>固定</th><th>自动</th><th>先预留</th><th>A 自动选线</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p id="lesson"></p>
+</details>
+<details>
+<summary>手算和复核方法</summary>
+<div class="method">
+ <p><strong>四条报价</strong><br>A 普通线 80 元，90 分钟。A 快线 120 元，60 分钟。B 为 88 或 100 元，75 分钟。C 为 72 元，85 分钟。假设所有价格不随日期变化。</p>
+ <p><strong>三种规则</strong><br>固定线路沿用 100 元时的选择。自动换线先在总预算内选最快线路，再验预留金额，不回退。先预留则只在符合可用金额和用时限制的线路内选。</p>
+ <p><strong>怎样看预算区间</strong><br>只在刚买得起、刚能留够备用金的金额上重算。将预算按整元划段，用 SQL 窗口函数选线，再用逐元计算独立核对。可选数量取不同候选的个数。</p>
+ <p><strong>可以支持的决定</strong><br>先保留符合备用金的基本线路，把更快的线路列为自选升级。此例演示规则如何影响选择，无法估计真实用户的发生比例。</p>
+</div>
+</details>
+<footer><span>独立模拟 · 100 至 180 元 · 逐元复核</span><span>Python / SQLite</span></footer>
+<noscript>请用支持 JavaScript 的浏览器打开，或在本地运行 switches/run.py 查看区间结果。</noscript>
+</main>
+<script>
+'use strict';
+const samples=__SWITCH_DATA__;
+const byId=id=>document.getElementById(id);
+const settings=[['fixed','固定线路'],['reselected','自动换线'],['reserve_first','先预留']];
+const brief=n=>Number.isInteger(n)?String(n):n.toFixed(2);
+const amount=n=>'¥'+brief(n/100);
+const band=r=>r.lo===r.hi?r.lo:r.lo+'–'+r.hi;
+function parts(rows,key){
+ const a=[];
+ for(const row of rows){
+  if(a.length&&a[a.length-1].n===row[key])a[a.length-1].hi=row.hi;
+  else a.push({lo:row.lo,hi:row.hi,n:row[key]});
+ }
+ return a;
+}
+function display(){
+ const b=Number(byId('budget').value),reserve=Number(byId('reserve').value),price=Number(byId('price').value);
+ const rows=samples[price+'-'+reserve],r=rows.find(x=>b>=x.lo&&b<=x.hi);
+ const usable=b*(100-reserve),fast=r.a_route==='快线',bill=fast?12000:8000,lacks=[];
+ if(bill>usable)lacks.push('A '+r.a_route+'差 '+amount(bill-usable));
+ if(price*100>usable)lacks.push('B 差 '+amount(price*100-usable));
+ if(7200>usable)lacks.push('C 差 '+amount(7200-usable));
+ byId('amount').textContent='¥'+b;
+ byId('budget').setAttribute('aria-valuetext',b+' 元，自动换线后有 '+r.reselected+' 个选择');
+ byId('signal').textContent='可花 '+amount(usable)+'　·　A 选'+r.a_route+' '+amount(bill);
+ byId('signal').className=r.reselected===r.total?'good':'';
+ byId('counts').textContent='自动换线 '+r.reselected+' 个，先预留 '+r.reserve_first+' 个';
+ byId('reason').textContent=(lacks.length?lacks.join('，')+'。':'三个候选都符合。')+
+  (r.reserve_first>r.reselected?'先扣备用金就能保留 A 普通线。':fast?'快线已在可用金额内。':'达到 120 元后，自动选线会改用快线。');
+ byId('plot').innerHTML=settings.map(([k,label])=>{
+  const bars=parts(rows,k),whole=bars.filter(v=>v.n===r.total).map(band);
+  const desc=whole.length?'全留 '+whole.join('、')+' 元':'没有全留区间';
+  const seg=bars.map(v=>'<span class="'+(v.n===r.total?'all':'')+'" style="width:'+((v.hi-v.lo+1)/81*100)+'%" title="'+band(v)+' 元可选 '+v.n+' 个">'+v.n+'</span>').join('');
+  return '<div class="bandhead row"><b>'+label+'　'+r[k]+' 个</b><span>'+desc+'</span></div><div class="strip" aria-hidden="true">'+seg+'<i class="marker" style="left:'+((b-99.5)/81*100)+'%"></i></div>';
+ }).join('');
+ byId('rows').innerHTML=rows.map(x=>'<tr'+(x===r?' class="active" aria-current="true"':'')+'><td>'+band(x)+'</td><td>'+x.fixed+'</td><td>'+x.reselected+'</td><td>'+x.reserve_first+'</td><td>'+x.a_route+'</td></tr>').join('');
+ const target=rows.find(x=>x.fixed===x.total).lo,first=rows.find(x=>x.reselected===x.total).lo;
+ const steady=parts(rows,'reselected').at(-1).lo;
+ byId('lesson').textContent='固定原线路需要 '+target+' 元。自动换线后，'+first+' 元首次全留'+
+  (first<steady?'，中间仍有缺口，从 '+steady+' 元到 180 元才一直全留。':'，此后到 180 元一直全留。')+
+  (first>target?'固定线路把首次门槛低估了 '+(first-target)+' 元。':'');
+ for(const [id,n] of [['left',119],['edge',120],['right',150]])byId(id).setAttribute('aria-pressed',String(b===n));
+}
+for(const id of ['budget','reserve','price'])byId(id).addEventListener('input',display);
+for(const [id,n] of [['left',119],['edge',120],['right',150]])byId(id).onclick=()=>{byId('budget').value=n;display()};
+display();
+</script>
+</body>
+</html>

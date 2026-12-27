@@ -14,8 +14,11 @@
 | 和朋友商量 | [合计够用，平摊后谁会超支？](reports/meet.md) | [双人试算](reports/meet.html) |
 | 旅行后对账 | [一项没报，能否判断整趟超支？](reports/calibration.md) | [逐笔揭晓](reports/calibration.html) |
 | 再看假期长短 | [多住一晚，怎样保住一半目的地？](night-notes.md) | [逐元试算与误差](reports/night.html) |
+| 改总预算 | [多加 1 元，怎么少了一个选择？](switches/README.md) | [自动换线实验](reports/switches.html) |
 
-[数据字典](data/README.md)记录了各项研究的输入与适用范围。所有数据均为模拟样例。
+[数据字典](data/README.md)记录城市分析的输入与适用范围。所有数据均为模拟样例。
+
+**先看口径。** 城市预算与假期分析固定总预算 4,000 元生成方案，改变可用额度只重筛这批方案。若直接改总预算，系统可能换一种玩法。最后的[独立实验](switches/README.md)用 4 条虚构报价展示这种差别。预算从 119 元加到 120 元时，系统自动换快线，留足两成备用金的候选从 3 个降到 2 个。
 
 ## 三个发现
 
@@ -67,6 +70,7 @@ python meet.py
 python calibration.py
 python night.py
 python receipts/check.py
+python switches/run.py
 python -m unittest -v
 ```
 
@@ -86,6 +90,7 @@ python -m unittest -v
 | 平摊后仍有人超支怎么办？ | [约束与分组](meet-notes.md) · [15 组决策条件](reports/meet_grid.csv) · [独立穷举](test_meet.py) |
 | 未报金额与零支出混淆会漏掉几次超支？ | [判断 SQL](calibration.sql) · [逐单复核](reports/calibration_bills.csv) · [误判对照](reports/calibration_policies.csv) |
 | 多住一晚能用三日均价直接外推吗？ | [配对 SQL](night.sql) · [额度对照](reports/night_grid.csv) · [看板生成](night.py) · [逐城校验](test_night.py) |
+| 预算升高，候选数一定增加吗？ | [虚构报价](switches/quotes.csv) · [分段 SQL](switches/switch.sql) · [复算与看板](switches/run.py) · [逐元核对](test_switches.py) · [810 种页面组合](test_switches_page.cjs) |
 
 ## 范围与来源
 

@@ -56,3 +56,12 @@
 !/receipts/check.py
 !/receipts/lab.sql
 !/test_receipts.py
+!/switches/
+!/switches/README.md
+!/switches/quotes.csv
+!/switches/run.py
+!/switches/switch.sql
+!/switches/chart.template.html
+!/test_switches.py
+!/test_switches_page.cjs
+!/reports/switches.html
