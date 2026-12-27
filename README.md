@@ -6,7 +6,7 @@
 
 ![不同备用金比例下，上饶与全国模拟样本的原方案保留率](reports/budget.svg)
 
-[备用金报告](reports/findings.md) · [预算看板](reports/dashboard.html) · [金额与时间的取舍](reports/tradeoffs.md) · [交互矩阵](reports/tradeoffs.html) · [数据字典](data/README.md)
+[备用金报告](reports/findings.md) · [预算看板](reports/dashboard.html) · [金额与时间的取舍](reports/tradeoffs.md) · [交互矩阵](reports/tradeoffs.html) · [前四张卡片](reports/ranking.md) · [排序看板](reports/ranking.html) · [数据字典](data/README.md)
 
 ## 三个发现
 
@@ -20,19 +20,26 @@
 
 [第二项研究](reports/tradeoffs.md)交叉设置 500 组金额和时间上限，逐城验证新增项。若只看费用和时间，55 个候选中仅有衢州和景德镇处于帕累托前沿，且都属于古城人文。按主题分别比较，前沿可覆盖 4 个主题的 6 座城市。
 
+## 只看前四张卡片，会漏掉哪种风景？
+
+在同样的 34 座城市里，按整团费用从低到高排，前四张看不到海岸。最便宜的海岸城市宁德排在第 18。让宁德换下南平，能把三种主题扩到四种，但选这张卡片的代价是多花 580 元、单程多 30 分钟。
+
+[排序研究](reports/ranking.md)用 189 组门槛，对比低价、省时和分主题排序。合并重复名单后，43 个候选集合里有 33 个通过分主题排序多看到一种风景。**拿掉宁德再试，改善数降到零。** 因此更适合将换城做成可选项，直接展示差额。研究中的容许增量是在观察样本后选定的，实际意愿仍需单独验证。
+
 ## 复现
 
-只看结果可以下载仓库，双击 `reports/dashboard.html` 或 `reports/tradeoffs.html`，无需联网。GitHub 代码页仅显示文件内容。
+只看结果可以下载仓库，双击 `reports/dashboard.html`、`reports/tradeoffs.html` 或 `reports/ranking.html`，无需联网。GitHub 代码页仅显示文件内容。
 
 使用 Python 3.10+ 和自带的 SQLite 3.25+。在仓库根目录执行以下命令，无需安装第三方库。
 
 ```sh
 python analysis.py
 python tradeoffs.py
+python ranking.py
 python -m unittest -v
 ```
 
-输入是 [105 条上饶出发明细](data/routes.csv) 和 [217 条省级汇总](data/coverage.csv)。分析程序校验数据、建立内存数据库，计算费用缺口、保留率和不同门槛下的新增选项，生成 CSV、SVG 与单文件交互看板。两项研究共用输入校验，第二项的判断只用上饶明细。数据快照和生成结果都放在仓库里，方便逐项核对。
+输入是 [105 条上饶出发明细](data/routes.csv) 和 [217 条省级汇总](data/coverage.csv)。分析程序校验数据、建立内存数据库，计算费用缺口、保留率和不同门槛下的新增选项，生成 CSV、SVG 与单文件交互看板。三项研究共用输入校验，金额与时间取舍、前四张卡片的比较只用上饶明细。数据快照和生成结果都放在仓库里，方便逐项核对。
 
 | 分析问题 | 实现与产出 |
 | --- | --- |
@@ -43,6 +50,7 @@ python -m unittest -v
 | 交通估算方式有何影响？ | [分层对照](reports/evidence_check.csv) |
 | 同时改变金额和时间会漏算哪些城市？ | [双门槛 SQL](tradeoffs.sql) · [500 组结果](reports/tradeoff_grid.csv) · [交互图生成](tradeoffs.py) |
 | 怎样减少只推同类目的地的风险？ | [分主题前沿](reports/route_frontiers.csv) · [逐格和逐城校验](test_tradeoffs.py) |
+| 只展示四张卡片，增加风景种类要付出什么代价？ | [排序 SQL](ranking.sql) · [逐张卡的取舍](reports/ranking_cards.csv) · [独立校验](test_ranking.py) |
 
 ## 范围与来源
 

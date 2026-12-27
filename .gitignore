@@ -11,6 +11,10 @@
 !/tradeoffs.sql
 !/tradeoffs.template.html
 !/test_tradeoffs.py
+!/ranking.py
+!/ranking.sql
+!/ranking.template.html
+!/test_ranking.py
 !/data/
 !/data/routes.csv
 !/data/coverage.csv
@@ -21,3 +25,4 @@
 !/reports/*.csv
 !/reports/dashboard.html
 !/reports/tradeoffs.html
+!/reports/ranking.html
