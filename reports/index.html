@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="山河有约的七份旅行预算模拟看板。比较金额、时间和选线规则怎样改变候选名单。">
+<title>旅行预算研究 · 山河有约</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153d36;--green:#11624f;--line:#d7e0d9;--muted:#50675f;--paper:#f7f8f4}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1080px,92%);margin:auto}
+header,footer,.brand,.more,.link{display:flex;align-items:center;justify-content:space-between}
+header{padding:22px 0;gap:10px;flex-wrap:wrap}
+.brand{gap:12px}
+.brand b{font-size:19px;letter-spacing:.06em}
+.brand span{font-size:14px;color:var(--muted);padding-left:12px;border-left:1px solid #bbc9c0}
+.mark{position:relative;width:34px;height:34px;overflow:hidden;background:#dcebe2;border-radius:50%}
+.mark:before,.mark:after{content:"";position:absolute}
+.mark:before{right:7px;top:6px;width:8px;height:8px;background:#bb5233;border-radius:50%}
+.mark:after{inset:0;background:var(--green);clip-path:polygon(0 72%,32% 29%,57% 66%,73% 48%,100% 77%,100% 100%,0 100%)}
+.scope{color:#84412c;font-size:14px;font-weight:600}
+h1,h2,p,ul{margin:0}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid #b54720;outline-offset:4px}
+.case{display:grid;grid-template-columns:1.14fr 1fr;align-items:center;gap:4%;padding:clamp(26px,3.6vw,44px);border-radius:20px;background:#123f37;color:#fff}
+.sample{font-size:14px;line-height:1.7;color:#d6e9e2}
+h1{font-size:clamp(29px,3.6vw,43px);line-height:1.3;font-weight:650;margin:12px 0 14px;text-wrap:balance}
+.answer{line-height:1.8;color:#f4faf7;text-wrap:pretty}
+.answer span{white-space:nowrap}
+.answer b{color:#c4f5cc;white-space:nowrap}
+.open{display:inline-flex;align-items:center;gap:24px;padding:11px 20px;margin-top:22px;border-radius:9px;background:#d4f4d8;color:#103e34;font-weight:700}
+.open:after{content:"";width:8px;height:8px;transform:rotate(45deg);border-top:2px solid;border-right:2px solid}
+.open:focus-visible{outline-color:#ffdb9b}
+.proof{background:#fffdf7;border-radius:13px;padding:21px 24px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center}
+caption{text-align:left;font-weight:700;padding:0 0 10px;font-size:17px}
+th,td{padding:9px 0}
+th{color:#4a6259;font-size:14px;font-weight:500}
+tr>*:first-child{text-align:left}
+td{font-size:26px;line-height:1.35;font-weight:650}
+thead th{padding-top:2px}
+tbody tr,.detail{border-top:1px solid var(--line)}
+td.time{background:#ddf2df;color:#0e593e}
+td.both{color:#984022}
+.detail{font-size:15px;line-height:1.65;padding-top:13px}
+.detail b{color:#963c22}
+.more{gap:14px;margin:23px 0 12px}
+h2{font-size:19px;line-height:1.45}
+.more span,footer,.link small{font-size:14px;color:var(--muted)}
+ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;gap:12px}
+.link{height:100%;gap:10px;padding:14px 18px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.link small{display:block;margin-bottom:4px;color:var(--green)}
+.link strong{font-size:16px;line-height:1.5;font-weight:600}
+.link:after{content:"";flex:none;width:7px;height:7px;transform:rotate(45deg);border-right:2px solid #618076;border-top:2px solid #618076}
+footer{padding:20px 0 26px;gap:16px;flex-wrap:wrap;font-size:13px;line-height:1.7}
+footer span{white-space:nowrap}
+@media(hover:hover){
+  .open:hover{background:#fff}
+  .link:hover{border-color:#54917e;background:#f0f8f2}
+  .link:hover strong{text-decoration:underline;text-underline-offset:4px}
+}
+@media(min-width:961px) and (max-height:780px){
+  header{padding:16px 0}
+  .case{padding-block:25px}
+  h1{font-size:clamp(32px,3.5vw,39px)}
+  .more{margin:19px 0 10px}
+  footer{padding:16px 0}
+}
+@media(max-width:960px){
+  .case{padding:24px;gap:24px}
+  .proof{padding:18px}
+  ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:780px){
+  header{padding:16px 0}
+  .case{grid-template-columns:1fr;gap:20px}
+  h1{font-size:clamp(24px,7vw,36px)}
+  .open{margin-top:16px}
+  .proof{padding:16px 20px}
+  .more{margin-top:20px}
+  footer{gap:6px}
+}
+@media(max-width:590px){
+  header,main,footer{width:calc(100% - 28px)}
+  .brand{gap:8px}
+  .brand b{font-size:16px}
+  .brand span{font-size:13px;padding-left:8px}
+  .mark{width:28px;height:28px}
+  .scope{font-size:13px}
+  .case{padding:20px 16px 16px;border-radius:15px;gap:16px}
+  .sample{font-size:13px}
+  h1{font-size:clamp(23px,7vw,32px);margin:9px 0 10px}
+  .answer{font-size:15px}
+  .open{width:100%;justify-content:space-between;padding:10px 15px}
+  .proof{padding:13px 14px}
+  th{font-size:13px}
+  td{font-size:22px}
+  th,td{padding:7px 0}
+  caption{font-size:15px;padding-bottom:6px}
+  .detail{font-size:14px;padding-top:9px}
+  ul{grid-template-columns:1fr;gap:0;border-top:1px solid var(--line)}
+  .link{padding:13px 6px 13px 0;background:transparent;border:none;border-radius:0;border-bottom:1px solid var(--line)}
+  .link small{margin-bottom:1px;font-size:13px}
+  .more span{font-size:13px}
+}
+@media(max-width:360px){
+  .brand span{display:none}
+  .sample{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i class="mark" aria-hidden="true"></i><b>山河有约</b><span>旅行预算研究</span></div>
+  <div class="scope">模拟评估 · 无真实订单</div>
+</header>
+<main>
+  <section class="case" aria-labelledby="question">
+    <div>
+      <p class="sample">上饶出发 · 两人三天 · <span id="sample-size">105</span> 个异地目的地</p>
+      <h1 id="question">多用 100 元，<br>还是单程多留半小时？</h1>
+      <p class="answer">预算 4,000 元，留 400 元，<span>单程限 3 小时。</span><br>只加钱，名单不变。只加时间，<b>多选 6 城。</b></p>
+      <a class="open" href="tradeoffs.html">调整金额和时间</a>
+    </div>
+    <div class="proof">
+      <table>
+        <caption>不同单程上限下的可选城市数</caption>
+        <thead><tr><th scope="col">整团可用</th><th scope="col">3 小时</th><th scope="col">3.5 小时</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">3,600 元</th><td>34</td><td class="time">40</td></tr>
+          <tr><th scope="row">3,700 元</th><td>34</td><td class="both">41</td></tr>
+        </tbody>
+      </table>
+      <p class="detail"><b>去上海要同时放宽两项。</b>整团还差 40 元，单程还差 15 分钟。</p>
+    </div>
+  </section>
+  <nav aria-labelledby="more">
+    <div class="more"><h2 id="more">换个问题试试</h2><span>可离线打开</span></div>
+    <ul>
+      <li><a class="link" href="dashboard.html"><span><small>备用金</small><strong>留出一成，还能去哪儿？</strong></span></a></li>
+      <li><a class="link" href="ranking.html"><span><small>推荐排序</small><strong>只看前四张，会错过海边吗？</strong></span></a></li>
+      <li><a class="link" href="meet.html"><span><small>双人分摊</small><strong>合计够用，平摊后谁会超支？</strong></span></a></li>
+      <li><a class="link" href="night.html"><span><small>假期长短</small><strong>多住一晚，怎样保住一半选择？</strong></span></a></li>
+      <li><a class="link" href="switches.html"><span><small>自动换线</small><strong>预算增加，选择反而变少？</strong></span></a></li>
+      <li><a class="link" href="calibration.html"><span><small>账单核对</small><strong>还有一笔没报，能判断超支吗？</strong></span></a></li>
+    </ul>
+  </nav>
+</main>
+<footer>
+  <p>城市比较采用固定估价，分摊按匿名分组试算。换线与账单为独立虚构样例。结果不代表实时票价或旅客偏好。</p>
+  <span>Python · SQLite</span>
+</footer>
+</body>
+</html>

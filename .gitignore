@@ -65,6 +65,8 @@
 !/test_switches.py
 !/test_switches_page.cjs
 !/reports/switches.html
+!/reports/index.html
+!/test_portal.cjs
 !/groups/
 !/groups/README.md
 !/groups/reference.sql
