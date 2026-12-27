@@ -65,3 +65,8 @@
 !/test_switches.py
 !/test_switches_page.cjs
 !/reports/switches.html
+!/groups/
+!/groups/README.md
+!/groups/reference.sql
+!/groups/check.py
+!/test_groups.py

@@ -50,6 +50,8 @@ S04 的门票已确认免费，S07 的门票还没报。两张模拟账单目前
 
 [对账研究](reports/calibration.md)先用可见金额划分「已超支、未超支、待核」，再用单独保存的模拟答案评估判断。12 张人工账单中，把 7 个缺报金额填成零会漏掉 3 张超支。保留空栏会暂缓判断 5 张，其中 3 张只差住宿。这些缺项是刻意设计的，不能由此推断真实漏报率。
 
+[用 15 分钟核对两份城市名单](groups/README.md)。两套规则都筛出 34 座城市，名单要不要刷新？用 SQL 找两组差集，再用 Python 逐城核对。
+
 [试着核对 20 笔流水](receipts/README.md)。这个独立 SQL 练习另用六趟手工构造的旅行。把旅伴还款算进消费，四趟结清旅行会从低于估价 140 元变成高于估价 449.99 元。按项目核对拆单和退款后，每趟平均相差 85 元。
 
 ## 多住一晚，怎样保住一半目的地？
@@ -69,6 +71,7 @@ python ranking.py
 python meet.py
 python calibration.py
 python night.py
+python groups/check.py
 python receipts/check.py
 python switches/run.py
 python -m unittest -v
