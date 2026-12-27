@@ -6,7 +6,15 @@
 
 ![不同备用金比例下，上饶与全国模拟样本的原方案保留率](reports/budget.svg)
 
-[备用金报告](reports/findings.md) · [预算看板](reports/dashboard.html) · [金额与时间的取舍](reports/tradeoffs.md) · [交互矩阵](reports/tradeoffs.html) · [前四张卡片](reports/ranking.md) · [排序看板](reports/ranking.html) · [结伴分摊](reports/meet.md) · [双人试算](reports/meet.html) · [数据字典](data/README.md)
+| 决策时点 | 需要回答的问题 | 离线演示 |
+| --- | --- | --- |
+| 设预算 | [留出 10% 后，还有多少城市可选？](reports/findings.md) | [备用金曲线](reports/dashboard.html) |
+| 调行程 | [多花 100 元与多坐半小时，哪项更有用？](reports/tradeoffs.md) | [双门槛矩阵](reports/tradeoffs.html) |
+| 选目的地 | [只看前四张卡片，会漏掉哪种风景？](reports/ranking.md) | [换城前后](reports/ranking.html) |
+| 和朋友商量 | [合计够用，平摊后谁会超支？](reports/meet.md) | [双人试算](reports/meet.html) |
+| 旅行后对账 | [一项没报，能否判断整趟超支？](reports/calibration.md) | [逐笔揭晓](reports/calibration.html) |
+
+[数据字典](data/README.md)记录了各项研究的输入与适用范围。所有数据均为模拟样例。
 
 ## 三个发现
 
@@ -32,9 +40,15 @@
 
 [双人研究](reports/meet.md)把每个人的往返费和共同费用分开。用 [双人看板](reports/meet.html) 调低其中一人的上限，观察哪些路线还有商量余地。协商方案不代表任何一方同意。
 
+## 一样只报了 3,000 元，就能放心结账吗？
+
+S04 的门票已确认免费，S07 的门票还没报。两张模拟账单目前都只看到 3,000 元。补齐 S07 的门票后，整趟花费达到 4,100 元，超过预算 100 元。
+
+[对账研究](reports/calibration.md)先用可见金额划分「已超支、未超支、待核」，再用单独保存的模拟答案评估判断。12 张人工账单中，把 7 个缺报金额填成零会漏掉 3 张超支。保留空栏会暂缓判断 5 张，其中 3 张只差住宿。这些缺项是刻意设计的，不能由此推断真实漏报率。
+
 ## 复现
 
-只看结果可以下载仓库，双击 `reports/dashboard.html`、`reports/tradeoffs.html`、`reports/ranking.html` 或 `reports/meet.html`，无需联网。GitHub 代码页仅显示文件内容。
+只看结果可以下载仓库，双击 `reports/dashboard.html`、`reports/tradeoffs.html`、`reports/ranking.html`、`reports/meet.html` 或 `reports/calibration.html`，无需联网。GitHub 代码页仅显示文件内容。
 
 使用 Python 3.10+ 和自带的 SQLite 3.25+。在仓库根目录执行以下命令，无需安装第三方库。
 
@@ -43,10 +57,11 @@ python analysis.py
 python tradeoffs.py
 python ranking.py
 python meet.py
+python calibration.py
 python -m unittest -v
 ```
 
-输入是 [105 条上饶出发明细](data/routes.csv) 和 [217 条省级汇总](data/coverage.csv)。分析程序校验数据、建立内存数据库，计算费用缺口、保留率和不同门槛下的新增选项，生成 CSV、SVG 与单文件交互看板。前三项研究共用输入校验，金额与时间取舍、前四张卡片的比较只用上饶明细。第四项改用独立的 [13 行模拟分组与 6 行对照](meet-notes.md)，按两位旅伴的条件分别核算。数据快照和生成结果都放在仓库里，方便逐项核对。
+前三项的输入是 [105 条上饶出发明细](data/routes.csv) 和 [217 条省级汇总](data/coverage.csv)。分析程序校验数据、建立内存数据库，计算费用缺口、保留率和不同门槛下的新增选项，生成 CSV、SVG 与单文件交互看板。前三项研究共用输入校验，金额与时间取舍、前四张卡片的比较只用上饶明细。第四项改用独立的 [13 行模拟分组与 6 行对照](meet-notes.md)，按两位旅伴的条件分别核算。第五项使用独立的 [12 张人工账单与 7 个隐藏金额](calibration-notes.md)。有 Node.js 时会额外执行对账页交互测试，核对 128 种揭晓状态和 3 种缺报处理方法。数据快照和生成结果都放在仓库里，方便逐项核对。
 
 | 分析问题 | 实现与产出 |
 | --- | --- |
@@ -59,9 +74,10 @@ python -m unittest -v
 | 怎样减少只推同类目的地的风险？ | [分主题前沿](reports/route_frontiers.csv) · [逐格和逐城校验](test_tradeoffs.py) |
 | 只展示四张卡片，增加风景种类要付出什么代价？ | [排序 SQL](ranking.sql) · [逐张卡的取舍](reports/ranking_cards.csv) · [独立校验](test_ranking.py) |
 | 平摊后仍有人超支怎么办？ | [约束与分组](meet-notes.md) · [15 组决策条件](reports/meet_grid.csv) · [独立穷举](test_meet.py) |
+| 未报金额与零支出混淆会漏掉几次超支？ | [判断 SQL](calibration.sql) · [逐单复核](reports/calibration_bills.csv) · [误判对照](reports/calibration_policies.csv) |
 
 ## 范围与来源
 
-本项目使用「山河有约」的固定条件模拟方案。样本涉及 831 个出发地和 106 个目的地，剔除 106 个本地组合后共有 87,980 个异地组合。公开数据限于分析需要的节选和汇总。未采集个人信息或实际订单，不能用于推断市场需求、实际票价或真实转化率。
+前三项研究使用「山河有约」的固定条件模拟方案。样本涉及 831 个出发地和 106 个目的地，剔除 106 个本地组合后共有 87,980 个异地组合。公开数据限于分析需要的节选和汇总。未采集个人信息或实际订单，不能用于推断市场需求、实际票价或真实转化率。
 
 部分地名和坐标参考 [GeoNames](https://www.geonames.org/)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)），经过筛选、名称简化、参考点取整和省级聚合。说明见[数据字典](data/README.md)。本项目在代码编写、图表设计、分析说明及测试整理中使用了 AI 辅助。

@@ -1,0 +1,4 @@
+method,trips,pending,false_within,false_over
+bounds,12,5,0,0
+fill_plan,12,0,3,1
+fill_zero,12,0,3,0

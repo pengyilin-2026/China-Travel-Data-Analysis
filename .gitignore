@@ -34,3 +34,12 @@
 !/reports/tradeoffs.html
 !/reports/ranking.html
 !/reports/meet.html
+!/calibration.py
+!/calibration.sql
+!/calibration.template.html
+!/calibration-notes.md
+!/test_calibration.py
+!/test_calibration_page.py
+!/data/calibration.csv
+!/data/calibration_key.csv
+!/reports/calibration.html

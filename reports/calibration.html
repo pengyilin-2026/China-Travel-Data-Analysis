@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>旅行回来，估得准吗？ · 双人旅行对账</title>
+<style>
+:root{--paper:#f8f5ed;--panel:#fffdf7;--ink:#17392f;--jade:#15594a;--muted:#52685e;--line:#d7dbce;--rust:#9e4128;--sand:#8b5b14;--song:"Noto Serif SC","Songti SC",SimSun,serif;background:var(--paper);color:var(--ink);font:16px/1.62 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p,ol,figure{margin:0}
+main,header,footer{width:min(1120px,93%);margin:auto}
+header,.spread,.actions,.chips,.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header,.spread{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:18px 0 15px}
+header b{font:600 1.1rem var(--song);letter-spacing:.1em}
+header span,small,.muted,.legend,footer,figcaption{font-size:.88rem;color:var(--muted)}
+.intro{padding:clamp(16px,2.45vw,30px) 0}
+h1,h2{font-family:var(--song);line-height:1.35}
+h1{font-size:clamp(1.75rem,4vw,2.65rem);margin-bottom:7px}
+h2{font-size:1.25rem}
+.intro p{color:#435e53}
+button{font:inherit;font-size:.92rem;color:var(--ink);min-height:42px;padding:7px 13px;border:1px solid #b9c7b9;background:var(--panel);border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--jade);background:#edf4e9}
+button:disabled{opacity:.55;cursor:default}
+button[aria-pressed=true],.solid{color:white;background:var(--jade);border-color:var(--jade)}
+.solid:hover{background:#12483d}
+:focus-visible{outline:3px solid #bd5c31;outline-offset:3px}
+.tools{gap:12px 22px;margin-bottom:12px}
+.tools>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.modes{display:flex;gap:3px;padding:4px;background:#e4e9dd;border-radius:12px}
+.modes button{border:none;background:transparent;min-height:36px;padding:5px 12px}
+.modes button[aria-pressed=true]{background:var(--jade)}
+#progress{padding-right:4px}
+.grid{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.25fr);gap:18px}
+.panel{border:1px solid var(--line);border-radius:17px;background:var(--panel);padding:clamp(16px,2.1vw,25px);min-width:0}
+.summary{background:#f0f1e6}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 5px}
+.numbers b{display:block;font:600 2.45rem/1.08 Georgia,serif}
+.numbers span{font-size:.9rem}
+.within{color:var(--jade)}.pending{color:var(--sand)}.over,.costly{color:var(--rust)}
+.bill-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:16px 0}
+.ticket{padding:8px 6px;line-height:1.4;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.ticket b{font-size:1rem}
+.ticket span{font-size:.8rem}
+.ticket[aria-pressed=true] span{color:#fff}
+.ticket span:before{content:"";display:inline-block;width:7px;height:7px;vertical-align:.1em;margin-right:5px;background:currentColor;border-radius:50%}
+.ticket span.pending:before{border:1px solid currentColor;background:transparent}
+.ticket span.over:before{border-radius:0;transform:rotate(45deg)}
+.jump,.reveal{font-weight:600;font-size:.86rem;min-height:34px;padding:4px 10px;background:#edf2e8;border-color:#c3d1c0;color:var(--jade)}
+.reveal{background:#fff2d8;border-color:#deb678;color:#7b480c}
+.jump:hover,.reveal:hover{border-color:var(--rust)}
+.ticket-label{font:600 1.22rem Georgia,serif;letter-spacing:.04em;margin-right:7px}
+.stamp{font-size:.87rem;font-weight:600;border:1px solid currentColor;border-radius:7px;padding:2px 10px}
+#condition{font-size:.9rem;margin:6px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:right;padding:9px 3px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{text-align:left;font-weight:500}
+thead th{font-size:.83rem;color:var(--muted);text-align:right}
+td:first-child,th:first-child{text-align:left}
+#lines{table-layout:fixed}
+#lines th:first-child{width:24%}
+#lines th:nth-child(2){width:18%}
+#lines th:nth-child(3){width:35%}
+#lines td{height:49px}
+#lines td small{font-size:.76rem;display:inline-block;color:var(--sand);margin-left:4px}
+#lines .masked{font-size:.78rem;color:var(--jade);background:none;padding:1px 5px;margin-left:4px;min-height:30px}
+.amount{padding:13px 0 7px}
+#total{font:600 1.55rem Georgia,var(--song)}
+#diff{font-size:.88rem}
+.track{border-radius:4px;background:#e2e8dd;height:10px;position:relative}
+.track i,.track em{position:absolute;left:0;top:0;height:100%;border-radius:inherit}
+.track i{background:#27806a}
+#spend{background:linear-gradient(to right,#e2e8dd 90%,#f4d7a7 90%)}
+#spend em{height:18px;top:-4px;left:90%;border-left:2px solid #85501b}
+#spend i.overfill{background:#b3492a}
+.scale{font-size:.76rem;color:var(--muted);margin-top:3px}
+.callout{background:#eaf0e6;border-left:3px solid #287460;border-radius:3px 9px 9px 3px;padding:10px 13px;margin-top:10px;font-size:.92rem}
+.callout.warn{background:#fff0df;border-color:#bb622e}
+.below{margin:18px 0;grid-template-columns:minmax(0,1.25fr) minmax(0,.93fr)}
+.chart{padding:0;list-style:none}
+.chart li{display:grid;grid-template-columns:7.8em minmax(0,1fr) 8.75em;align-items:center;gap:13px;padding:9px 0;border-bottom:1px solid #e6e8df;font-size:.91rem}
+.chart li:last-child{border:none}
+.chart .track{height:13px}
+.chart li:first-child i{background:var(--rust)}
+.chart b,.chart small{display:block}
+.chart small{font-size:.78rem}
+.chart li>div:last-child{text-align:right}
+.chart em{border-left:2px solid #17392f;height:21px;top:-4px}
+.chart-note{margin:6px 0 4px}
+.key{display:inline-block;width:18px;height:7px;background:#27806a;margin-right:5px;vertical-align:middle}
+.needle{display:inline-block;width:2px;height:14px;background:#17392f;margin:0 7px;vertical-align:middle}
+#next p{margin:9px 0}
+.chips{margin:10px 0}
+.chips strong{font-size:.92rem}
+.tiny{font-size:.84rem}
+.tiny th,.tiny td{padding:8px 3px}
+.tiny th{white-space:nowrap}
+.intro code,.numbers{font-variant-numeric:tabular-nums}
+footer{padding:16px 0 30px;border-top:1px solid var(--line)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:900px){
+ .tools{align-items:start}.tools>div{justify-content:space-between;flex:1 1 auto}
+ .grid{grid-template-columns:1fr;gap:13px}
+ .bill-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .below{margin-top:13px}
+ .ticket{padding:6px 3px}.numbers{margin-top:10px}.numbers b{font-size:2.05rem}
+}
+@media(max-width:560px){
+ header{padding:14px 0 10px;gap:4px}header b{font-size:1rem}header span{font-size:.78rem}
+ .intro p{font-size:.92rem}.panel{padding:14px;border-radius:13px}h2{font-size:1.13rem}
+ .tools{gap:8px}.tools>div{width:100%}.modes{width:100%}.modes button{flex:1;padding:6px 2px;font-size:.82rem}
+ .actions button{font-size:.84rem;padding:6px 10px}
+ .bill-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0;gap:5px}
+ .ticket b{font-size:.93rem}.ticket span{font-size:.74rem}
+ .chart li{grid-template-columns:1fr auto;gap:4px 10px}
+ .chart .track{grid-column:1/-1;grid-row:2;margin:4px 0;height:10px}.chart em{height:16px;top:-3px}
+ #lines{font-size:.83rem}#lines thead th{font-size:.78rem}#lines td,#lines th{padding:6px 1px}
+ #lines .masked,#lines td small{display:block;margin:2px 0 0 auto}
+ .callout{font-size:.87rem}
+ .tiny{font-size:.8rem}.tiny th,.tiny td{padding:7px 2px}
+}
+@media print{
+ body{background:white}.tools,.chips,.masked,.reveal{display:none!important}
+ .panel{break-inside:avoid}.grid{display:block}.panel{margin-bottom:10px}
+ .ticket,.track{print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><b>山河有约　/　旅行对账</b><span>旅行预算研究　05　·　人工合成样例</span></header>
+<main>
+<section class="intro">
+<h1>旅行回来，估得准吗？</h1>
+<p>两人三天两晚，整团预算 4,000 元，先留 400 元备用。S04 和 S07 起初都报了 3,000 元，两张账单能下同一个结论吗？</p>
+</section>
+<noscript>
+<section class="panel">
+<h2>遮住七项金额后，能确定什么？</h2>
+<p>12 张账单里，5 张在预算内，2 张已超支，5 张待核。S04 确认门票免费，S07 仍缺门票金额。已报小计只是未结清账单的下界。</p>
+<p class="muted">下表单位为元。启用浏览器脚本后，可以在本地逐项揭晓和比较判断。</p>
+<table class="tiny"><thead><tr><th>账单</th><th>已报</th><th>缺项</th><th>总预算</th><th>备用金</th></tr></thead>
+<tbody><tr><td>S01</td><td>3600.00</td><td>0</td><td>预算内</td><td>留足</td></tr>
+<tr><td>S02</td><td>4000.00</td><td>0</td><td>预算内</td><td>已动用</td></tr>
+<tr><td>S03</td><td>4000.01</td><td>0</td><td>超支</td><td>已动用</td></tr>
+<tr><td>S04</td><td>3000.00</td><td>0</td><td>预算内</td><td>留足</td></tr>
+<tr><td>S05</td><td>3700.00</td><td>0</td><td>预算内</td><td>已动用</td></tr>
+<tr><td>S06</td><td>3000.00</td><td>0</td><td>预算内</td><td>留足</td></tr>
+<tr><td>S07</td><td>3000.00</td><td>1</td><td>待核</td><td>待核</td></tr>
+<tr><td>S08</td><td>3050.00</td><td>1</td><td>待核</td><td>待核</td></tr>
+<tr><td>S09</td><td>2550.00</td><td>1</td><td>待核</td><td>待核</td></tr>
+<tr><td>S10</td><td>2400.00</td><td>1</td><td>待核</td><td>待核</td></tr>
+<tr><td>S11</td><td>4100.00</td><td>1</td><td>超支</td><td>已动用</td></tr>
+<tr><td>S12</td><td>2100.00</td><td>2</td><td>待核</td><td>待核</td></tr></tbody></table>
+</section>
+</noscript>
+<div id="viewer" hidden>
+<div class="tools spread">
+<div><b>缺项怎么算？</b><div class="modes" role="group" aria-label="缺报金额处理方式">
+<button data-mode="bounds" aria-pressed="true">保留空白</button>
+<button data-mode="fill_zero" aria-pressed="false">当作零元</button>
+<button data-mode="fill_plan" aria-pressed="false">沿用估价</button>
+</div></div>
+<div class="actions"><span id="progress" class="muted"></span><button id="all" class="solid">全部揭晓</button><button id="reset">重新开始</button></div>
+</div>
+<div class="grid">
+<section class="panel summary" aria-label="选择账单">
+<div class="spread"><h2>12 张账单</h2><small id="mode-name"></small></div>
+<div class="numbers">
+<div class="within"><b id="within"></b><span>预算内</span></div>
+<div class="pending"><b id="pending"></b><span>还待核</span></div>
+<div class="over"><b id="over"></b><span id="over-label">已超支</span></div>
+</div>
+<p id="range" class="muted"></p>
+<div id="tickets" class="bill-grid" role="group" aria-label="选择一张账单查看"></div>
+<p id="reserve-count" class="muted"></p>
+<div class="chips"><button class="jump" data-jump="S04">S04 免费项</button><button class="jump" data-jump="S07">S07 看门票</button><button class="jump" data-jump="S01">S01 看抵消</button></div>
+</section>
+<section id="detail" class="panel" aria-labelledby="bill-title">
+<div class="spread"><h2 id="bill-title" tabindex="-1"></h2><span id="verdict" class="stamp"></span></div>
+<p id="condition" class="muted"></p>
+<table id="lines">
+<caption class="sr-only">各分项的出发前估价、当前金额及与估价的差额，单位为元</caption>
+<thead><tr><th>分项</th><th>估价</th><th id="paid-label">已报</th><th>差额</th></tr></thead>
+<tbody id="items"></tbody>
+</table>
+<div class="spread amount"><strong id="total"></strong><span id="diff"></span></div>
+<div class="track" id="spend" aria-hidden="true"><i id="used"></i><em></em></div>
+<div class="scale spread"><span>0 元</span><span>竖线为 3,600 元 · 上限 4,000 元</span></div>
+<p id="explain" class="callout"></p>
+</section>
+</div>
+<div class="grid below">
+<figure class="panel">
+<h2>哪个分项偏差最大？</h2>
+<figcaption id="rank-hint" class="chart-note"></figcaption>
+<ol id="chart" class="chart"></ol>
+<div class="legend"><span><i class="key"></i>当前平均绝对误差</span><span><i class="needle"></i>起初仅按已报计算</span></div>
+<p class="muted chart-note" id="ranking"></p>
+</figure>
+<section class="panel" id="next" aria-label="补报与复核"></section>
+</div>
+<div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+</div>
+</main>
+<footer>12 张人工账单，共 48 项。所有金额都是整团合成示例，按分计算，正差额表示比原估价多花。缺报位置由人设定，结果无法衡量真实估价准确率。可离线操作，刷新后重置。</footer>
+<script id="ledger" type="application/json">[{"id":"S01","budget":400000,"reserve":40000,"estimate":[96000,108000,96000,60000],"reported":[136000,68000,96000,60000]},{"id":"S02","budget":400000,"reserve":40000,"estimate":[96000,108000,96000,60000],"reported":[116000,118000,106000,60000]},{"id":"S03","budget":400000,"reserve":40000,"estimate":[96000,108000,96000,60000],"reported":[106000,128000,106000,60001]},{"id":"S04","budget":400000,"reserve":40000,"estimate":[96000,108000,96000,60000],"reported":[96000,108000,96000,0]},{"id":"S05","budget":400000,"reserve":40000,"estimate":[80000,96000,90000,54000],"reported":[130000,96000,90000,54000]},{"id":"S06","budget":400000,"reserve":40000,"estimate":[80000,96000,90000,54000],"reported":[85000,90000,77000,48000]},{"id":"S07","budget":400000,"reserve":40000,"estimate":[96000,108000,96000,60000],"reported":[96000,108000,96000,null]},{"id":"S08","budget":400000,"reserve":40000,"estimate":[96000,108000,96000,60000],"reported":[100000,null,110000,95000]},{"id":"S09","budget":400000,"reserve":40000,"estimate":[80000,96000,90000,54000],"reported":[100000,null,105000,50000]},{"id":"S10","budget":400000,"reserve":40000,"estimate":[96000,108000,96000,60000],"reported":[90000,null,90000,60000]},{"id":"S11","budget":400000,"reserve":40000,"estimate":[96000,108000,96000,60000],"reported":[180000,140000,90000,null]},{"id":"S12","budget":400000,"reserve":40000,"estimate":[80000,96000,90000,54000],"reported":[null,110000,100000,null]}]</script>
+<script id="answers" type="application/json">{"S07-3":110000,"S08-1":60000,"S09-1":160000,"S10-1":170000,"S11-3":0,"S12-3":20000,"S12-0":80000}</script>
+<script id="model">
+'use strict';
+const fields=['往返交通','住宿','餐饮市内','门票体验'];
+const modes={bounds:'保留空白',fill_zero:'当作零元',fill_plan:'沿用估价'};
+const titles={over:'超支',pending:'待核',within:'预算内'};
+const add=values=>values.reduce((s,v)=>s+v,0);
+function review(ledger,key,open,mode){
+ const categories=fields.map((label,i)=>({label,i,n:0,reported:0,absolute:0,bias:0,resolves:[]}));
+ const counts={over:0,within:0,pending:0,kept:0,used:0,uncertain:0};
+ const rows=ledger.map(({id,budget,reserve,estimate,reported})=>{
+  const items=reported.map((original,i)=>{
+   const token=id+'-'+i,masked=original===null;
+   const paid=masked&&open.has(token)?key[token]:original;
+   const value=paid!==null||mode==='bounds'?paid:mode==='fill_zero'?0:estimate[i];
+   const diff=value===null?null:value-estimate[i],cat=categories[i];
+   if(paid!==null)cat.reported++;
+   if(value!==null){cat.n++;cat.absolute+=Math.abs(diff);cat.bias+=diff}
+   return {token,i,estimate:estimate[i],masked,paid,value,diff};
+  });
+  const missing=items.filter(m=>m.paid===null);
+  const known=add(items.map(m=>m.paid??0)),amount=add(items.map(m=>m.value??0));
+  const planned=add(estimate),usable=budget-reserve,unknown=mode==='bounds'&&missing.length>0;
+  const decision=amount>budget?'over':unknown?'pending':'within';
+  const reserveState=amount>usable?'used':unknown?'uncertain':'kept';
+  counts[decision]++;counts[reserveState]++;
+  if(known<=budget&&missing.length===1)categories[missing[0].i].resolves.push(id);
+  return {id,items,known,amount,planned,budget,reserve,usable,decision,reserveState,
+   missing:missing.length,unknown,componentAbs:add(items.map(m=>Math.abs(m.diff??0)))};
+ });
+ for(const c of categories){c.mae=c.n?c.absolute/c.n:null;c.mean=c.n?c.bias/c.n:null}
+ categories.sort((a,b)=>b.mae-a.mae||a.i-b.i);
+ return {rows,counts,categories,mode,missing:add(rows.map(r=>r.missing))};
+}
+function audit(prediction,answer){
+ if(answer.missing)return null;
+ const falseWithin=[],falseOver=[];
+ for(const [i,p] of prediction.rows.entries()){
+  const actual=answer.rows[i].decision;
+  if(p.decision==='within'&&actual==='over')falseWithin.push(p.id);
+  if(p.decision==='over'&&actual==='within')falseOver.push(p.id);
+ }
+ return {pending:prediction.counts.pending,falseWithin,falseOver};
+}
+</script>
+<script id="app">
+'use strict';
+const el=id=>document.getElementById(id);
+const ledger=JSON.parse(el('ledger').textContent),key=JSON.parse(el('answers').textContent);
+const openItems=new Set(),start=Object.fromEntries(Object.keys(modes).map(m=>[m,review(ledger,{},new Set(),m)]));
+const initial=start.bounds;
+let current='S07',rule='bounds';
+const amount=(v,fixed=false)=>(Math.round(Math.abs(v))/100).toLocaleString('zh-CN',
+ {minimumFractionDigits:fixed?2:0,maximumFractionDigits:2});
+const signed=v=>(v<0?'−':v>0?'+':'')+amount(v);
+const text=(id,s)=>{el(id).textContent=s};
+const link=id=>'<button class="jump" data-jump="'+id+'">'+id+'</button>';
+function explain(row){
+ const {amount:v,usable,budget,missing,unknown,reserve}=row;
+ if(unknown){
+  if(v>budget)return '即使未报项目全为 0 元，也已超支 '+amount(v-budget)+' 元。备用金已用完。';
+  const note=v>usable?'已动用至少 '+amount(v-usable)+' 元备用金。':
+   '未报部分合计不超过 '+amount(usable-v)+' 元，才留得住 '+amount(reserve)+' 元备用金。';
+  return note+'再花超过 '+amount(budget-v)+' 元就会超支。';
+ }
+ const note=v>budget?'备用金已用完，超支 '+amount(v-budget)+' 元。':
+  v>usable?'动用备用金 '+amount(v-usable)+' 元，还剩 '+amount(budget-v)+' 元。':
+  '留足 '+amount(reserve)+' 元备用金，另余 '+amount(usable-v)+' 元。';
+ if(missing)return '按「'+modes[rule]+'」试算，'+note+'仍有 '+missing+' 项未核实。';
+ if(!row.items.some(m=>m.masked)&&row.amount===row.planned&&row.componentAbs)
+  return note+'总额误差为零，各项绝对误差之和却有 '+amount(row.componentAbs)+' 元。';
+ if(row.items.some(m=>m.masked)){
+  const atStart=Object.values(start).map(s=>s.rows.find(r=>r.id===row.id).decision);
+  return note+'最初填零会判为'+titles[atStart[1]]+'，沿用估价会判为'+titles[atStart[2]]+'。';
+ }
+ return note+'四项绝对误差合计 '+amount(row.componentAbs)+' 元。';
+}
+function drawQueue(view){
+ const {counts:c,missing}=view,assumed=rule!=='bounds'&&missing;
+ text('progress','已揭晓 '+openItems.size+' / '+initial.missing+' 项');
+ el('all').disabled=!missing;
+ text('mode-name',missing?modes[rule]+' · '+missing+' 项未报':'已全部核对');
+ text('over-label',assumed?'试算超支':'已超支');
+ for(const k of ['within','pending','over'])text(k,c[k]);
+ text('range',assumed?'含 '+missing+' 项假设金额，仍有 '+view.rows.filter(r=>r.missing).length+' 张未填完。':
+  c.pending?'能确定超支 '+c.over+' 张，最多可能有 '+(c.over+c.pending)+' 张超支。':
+  '总预算判断已确定，超支 '+c.over+' 张。');
+ text('reserve-count',(assumed?'按假设试算，':'')+'留足备用金 '+c.kept+' 张 · 已动用 '+c.used+' 张 · 待核 '+c.uncertain+' 张');
+ el('tickets').innerHTML=view.rows.map(r=>'<button class="ticket" id="pick-'+r.id+'" data-pick="'+r.id+
+  '" aria-pressed="'+(r.id===current)+'" aria-label="'+r.id+'，'+(assumed&&r.missing?'试算':'')+titles[r.decision]+'，还缺 '+r.missing+' 项"><b>'+
+  r.id+'</b><span class="'+r.decision+'">'+titles[r.decision]+'</span></button>').join('');
+}
+function drawBill(r){
+ const pretend=r.missing&&!r.unknown;
+ text('bill-title',r.id+'　分项对账');
+ text('verdict',(pretend?'试算 · ':'')+titles[r.decision]);
+ el('verdict').className='stamp '+r.decision;
+ text('condition','原估 '+amount(r.planned)+' 元 · 已报 '+amount(r.known)+' 元 · '+(r.missing?'还缺 '+r.missing+' 项':'已报齐')+'　单位为元');
+ text('paid-label',pretend?'试算额':'已报');
+ el('items').innerHTML=r.items.map(m=>{
+  const show=m.paid===null;
+  const value=m.value===null?'':amount(m.value)+(show?'<small>假设</small>':m.value===0?'<small>已确认</small>':'');
+  const toggle=m.masked?'<button id="show-'+m.token+'" data-token="'+m.token+
+   '" class="'+(show?'reveal':'masked')+'" aria-label="'+(show?'揭晓':'重新遮住')+r.id+'的'+fields[m.i]+'金额">'+(show?'揭晓':'遮住')+'</button>':'';
+  return '<tr><th scope="row">'+fields[m.i]+'</th><td>'+amount(m.estimate)+'</td><td>'+value+toggle+
+   '</td><td class="'+(m.diff>0?'costly':'')+'">'+(m.diff===null?'待核':signed(m.diff))+'</td></tr>';
+ }).join('');
+ text('total',(r.unknown?'至少 ':pretend?'试算 ':'合计 ')+amount(r.amount)+' 元');
+ text('diff',r.unknown?'总额误差下限 '+signed(r.amount-r.planned)+' 元':r.amount===r.planned?'与估价持平':'较估价 '+signed(r.amount-r.planned)+' 元');
+ el('used').style.width=Math.min(100,r.amount/r.budget*100)+'%';
+ el('used').className=r.amount>r.usable?'overfill':'';
+ text('explain',explain(r));
+ el('explain').className='callout'+(r.decision==='over'?' warn':'');
+}
+function drawRanks(view){
+ const categories=view.categories;
+ const scale=Math.max(...categories.concat(initial.categories).map(c=>c.mae))*1.06||1;
+ text('rank-hint',rule==='bounds'||!view.missing?'每类只用已报金额，确认的 0 元也计入。均值按各类已报数计算。':
+  '当前假设把 '+view.missing+' 个未报金额也计入均值，每项分母为 12。');
+ el('chart').innerHTML=categories.map((c,i)=>{
+  const old=initial.categories.find(o=>o.i===c.i);
+  return '<li><div><b>'+(i+1)+'　'+c.label+'</b><small>已报 '+c.reported+' / 12</small></div>'+
+   '<div class="track" aria-hidden="true"><i style="width:'+100*c.mae/scale+
+   '%"></i><em style="left:'+100*old.mae/scale+'%"></em></div>'+
+   '<div><b>'+amount(c.mae,true)+' 元</b><small>平均差额 '+signed(c.mean)+' 元</small></div></li>';
+ }).join('');
+ const top=categories[0],old=initial.categories[0];
+ text('ranking','起初排第一的是'+old.label+'，平均差了 '+amount(old.mae,true)+' 元。'+
+  (top.i===old.i?'当前仍排第一。':'当前第一是'+top.label+'，平均差了 '+amount(top.mae,true)+' 元。'));
+}
+function drawFollowup(view){
+ if(view.missing){
+  const groups=view.categories.filter(c=>c.resolves.length).sort((a,b)=>b.resolves.length-a.resolves.length||a.i-b.i);
+  const partial=view.rows.filter(r=>r.missing);
+  const already=partial.filter(r=>r.known>r.budget);
+  const multiple=partial.filter(r=>r.known<=r.budget&&r.missing>1);
+  el('next').innerHTML='<h2>先补哪一项？</h2><p>只看已经报过的金额，'+
+   (groups.length?'下面的账单再补最后一项，就能判断是否超支。':'目前没有只差一项就能判断的账单。')+'</p>'+
+   groups.map(c=>'<div class="chips"><strong>'+c.label+' · '+c.resolves.length+' 张</strong>'+c.resolves.map(link).join('')+'</div>').join('')+
+   (multiple.length?'<div class="chips">还缺多项 '+multiple.map(r=>link(r.id)).join('')+'</div>':'')+
+   (already.length?'<div class="chips">尚未报齐就已超支 '+already.map(r=>link(r.id)).join('')+'</div>':'')+
+   '<p class="callout">全部揭晓后，再核对最初三种判断各漏掉或误报了几张超支账单。</p>';
+  return;
+ }
+ const results=Object.entries(start).map(([id,s])=>({id,...audit(s,view)}));
+ const cases=[...new Set(results.flatMap(r=>r.falseWithin.concat(r.falseOver)))];
+ const {over,used}=view.counts;
+ el('next').innerHTML='<h2>回看最初的 7 个空栏</h2><p class="muted">以补全后的 12 张账单为准。待核未作判断，单独列出。</p>'+
+  '<table class="tiny"><thead><tr><th>最初处理</th><th>待核</th><th>漏判超支</th><th>误报超支</th></tr></thead><tbody>'+
+  results.map(r=>'<tr><th scope="row">'+modes[r.id]+'</th><td>'+r.pending+'</td><td>'+r.falseWithin.length+'</td><td>'+r.falseOver.length+'</td></tr>').join('')+
+  '</tbody></table><div class="chips"><small>查看错判</small>'+cases.map(link).join('')+'</div>'+
+  '<p class="callout">动用备用金的 '+used+' 张中，有 '+(used-over)+' 张未超预算，剩下 '+over+' 张超支。</p>';
+}
+function paint(){
+ const view=review(ledger,key,openItems,rule);
+ const r=view.rows.find(b=>b.id===current);
+ for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===rule));
+ drawQueue(view);drawBill(r);drawRanks(view);drawFollowup(view);
+ text('live',current+'，'+el('verdict').textContent+'。'+el('condition').textContent+'。'+el('progress').textContent);
+}
+el('viewer').addEventListener('click',e=>{
+ const button=e.target.closest('button');
+ if(!button||button.disabled)return;
+ const {pick,mode,jump,token}=button.dataset;
+ if(pick||jump)current=pick||jump;
+ else if(mode)rule=mode;
+ else if(token){if(openItems.has(token))openItems.delete(token);else openItems.add(token)}
+ else if(button.id==='all')Object.keys(key).forEach(k=>openItems.add(k));
+ else if(button.id==='reset'){openItems.clear();rule='bounds';current='S07'}
+ else return;
+ paint();
+ if(jump||pick&&window.innerWidth<=900)el('bill-title').focus();
+ else if(token||pick)el(button.id).focus({preventScroll:true});
+ else if(button.id==='all')el('reset').focus({preventScroll:true});
+});
+paint();
+el('viewer').hidden=false;
+</script>
+</body>
+</html>
