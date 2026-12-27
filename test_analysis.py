@@ -40,6 +40,24 @@ class TravelAnalysisTests(unittest.TestCase):
         self.db.execute("UPDATE routes SET total=4001,time_ok=0 WHERE destination='上海'")
         self.assertEqual(self.db.execute(stage).fetchone()[0], "时间不足")
 
+    def test_time_grid_and_cutoff(self):
+        def route(hours, flag):
+            return route_record(["示例", "地区", "主题", "直线距离粗估", hours, flag,
+                                 "80", "80", "60", "30", "250"])
+        self.assertEqual(route("7.5", "1")[4:6], (7.5, 1))
+        self.assertEqual(route("7.75", "0")[4:6], (7.75, 0))
+        for hours, flag in [("0", "1"), ("3.15", "1"), ("7.5", "0"), ("7.75", "1")]:
+            with self.subTest(hours=hours, flag=flag), self.assertRaises(ValueError):
+                route(hours, flag)
+        self.assertEqual(self.db.execute(
+            "SELECT hours_display FROM routes WHERE destination='上海'").fetchone()[0], 3.25)
+        groups = self.db.execute("""
+            SELECT hours_display<=3, COUNT(*), SUM(stage='可选')
+            FROM classification WHERE pct=10 AND stage IN ('可选','占用备用金')
+            GROUP BY hours_display<=3 ORDER BY 1
+        """)
+        self.assertEqual(list(map(tuple, groups)), [(0, 21, 12), (1, 34, 34)])
+
     def test_malformed_input(self):
         with self.assertRaises(ValueError):
             route_record(["示例", "地区", "主题", "直线距离粗估", "2","1","80","80","60","30","200"])

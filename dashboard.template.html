@@ -55,8 +55,9 @@ footer{padding:18px 4px}footer p{margin:.3em 0}a{color:var(--green)}
 <section>
 <div class="head"><h2>上饶出发的费用明细</h2><div><button id="lost" aria-pressed="true">需再省一点</button> <button id="kept" aria-pressed="false">留足备用金</button></div></div>
 <p id="note"></p>
+<small id="shortTrips"></small>
 <div class="scroll" role="region" aria-label="可横向滚动的费用明细" tabindex="0"><table><thead><tr>
-<th>目的地</th><th>双人总额</th><th id="gap">还需节省</th><th>往返</th><th>住宿</th><th>吃行</th><th>体验</th><th>交通依据</th>
+<th>目的地</th><th>双人总额</th><th id="gap">还需节省</th><th>单程预留</th><th>往返交通费</th><th>住宿</th><th>吃行</th><th>体验</th><th>交通依据</th>
 </tr></thead><tbody id="rows"></tbody></table></div>
 </section>
 <footer><p>每个百分比只改变可支配金额。两张图的条长按各自在 0% 时的可选数归一化。修改备用金不会重排原有玩法。</p><p>数据来自「山河有约」的规划模拟，部分地名参考 <a href="https://www.geonames.org/">GeoNames</a>（CC BY 4.0，已筛选、简化、聚合）。这组数据用于探索预算约束，不代表实际车票、订单或用户行为。</p></footer>
@@ -104,11 +105,15 @@ function render(){
  bars(L,'local',pct);bars(N,'nation',pct);
  $('lost').setAttribute('aria-pressed',showLost);$('kept').setAttribute('aria-pressed',!showLost);
  const rows=data.routes.filter(r=>(r.total>l.available)===showLost);
+ const withinThree=rows.filter(r=>r.hours_display<=3).length;
+ $('shortTrips').textContent=rows.length?'表中 '+rows.length+' 个目的地里，单程不超过 3 小时的有 '+withinThree+' 个。单程估时按 15 分钟向上取整。':'';
  $('gap').textContent=showLost?'还需节省':'可用结余';
  $('note').textContent=showLost?(rows.length?'最接近预算的是'+rows[0].destination+'，若能节省 '+money(rows[0].total-l.available)+'，就能留足备用金。':'当前没有需要额外压缩费用的城市。'):'符合当前条件的目的地共 '+rows.length+' 个，按费用从低到高排列。';
  $('rows').replaceChildren(...rows.map(r=>{
    const tr=element('tr',null);
-   tr.append(...[r.destination,money(r.total),money(Math.abs(r.total-l.available)),...['transport','stay','daily','activities'].map(k=>money(r[k])),r.basis].map(x=>element('td',x)));
+   const minutes=r.hours_display*60;
+   const time=(minutes>=60?Math.floor(minutes/60)+'小时':'')+(minutes%60?minutes%60+'分':'');
+   tr.append(...[r.destination,money(r.total),money(Math.abs(r.total-l.available)),time,...['transport','stay','daily','activities'].map(k=>money(r[k])),r.basis].map(x=>element('td',x)));
    return tr;
  }));
 }

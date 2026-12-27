@@ -38,6 +38,8 @@ def route_record(row):
         raise ValueError(f"{name}: unexpected travel type")
     if not math.isfinite(t) or t <= 0 or flag not in ("0", "1"):
         raise ValueError(f"{name}: invalid time field")
+    if not (t * 4).is_integer() or int(flag) != int(t <= 7.5):
+        raise ValueError(f"{name}: inconsistent duration or threshold")
     if len(costs) != 5 or min(costs) < 0 or sum(costs[:4]) != costs[4]:
         raise ValueError(f"{name}: inconsistent cost breakdown")
     return name, province, scene, basis, t, int(flag), *costs
