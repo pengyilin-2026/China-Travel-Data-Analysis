@@ -15,9 +15,16 @@
 !/ranking.sql
 !/ranking.template.html
 !/test_ranking.py
+!/meet.py
+!/meet.sql
+!/meet.template.html
+!/meet-notes.md
+!/test_meet.py
 !/data/
 !/data/routes.csv
 !/data/coverage.csv
+!/data/meet_groups.csv
+!/data/meet_checks.csv
 !/data/README.md
 !/reports/
 !/reports/*.svg
@@ -26,3 +33,4 @@
 !/reports/dashboard.html
 !/reports/tradeoffs.html
 !/reports/ranking.html
+!/reports/meet.html

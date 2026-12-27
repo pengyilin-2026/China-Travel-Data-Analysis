@@ -1,0 +1,14 @@
+time_band,stage,more_by,extra_yuan,cities
+0,late,none,0,4
+180,equal,none,0,19
+240,equal,none,0,11
+240,shift,B,155,1
+450,equal,none,0,2
+450,over_total,none,0,59
+450,shift,A,70,1
+450,shift,A,75,1
+450,shift,A,105,1
+450,shift,A,130,1
+450,shift,B,160,1
+450,shift,A,165,2
+450,shift,A,170,1

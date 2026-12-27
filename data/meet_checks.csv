@@ -1,0 +1,7 @@
+scenario,checked,within_time,pooled,equal_split,cap100,cap200,uncapped
+base,104,100,41,32,34,41,41
+fare90,104,100,44,34,41,43,44
+fare110,104,100,37,29,32,34,37
+separate,104,100,16,7,11,16,16
+same,105,101,46,46,46,46,46
+limited_a,104,100,41,0,0,0,40

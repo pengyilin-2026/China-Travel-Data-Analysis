@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>合计够钱，是否每个人都能去？ · 双人旅行分摊试算</title>
+<style>
+:root{--paper:#f8f5ed;--ink:#17392f;--jade:#15594a;--muted:#586c62;--line:#d7dbce;--rust:#9e4128;--song:"Noto Serif SC","Songti SC","SimSun",serif;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,h2,p,ul,figure{margin:0}
+main,header,footer{width:min(1100px,91%);margin:auto}
+header{display:flex;gap:1em;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:21px 0 16px}
+header b{font:600 1.12rem var(--song);letter-spacing:.11em}
+header span,footer,.muted{font-size:.9rem;color:var(--muted)}
+.intro{padding:clamp(20px,4vw,42px) 0}
+h1,h2,.num{font-family:var(--song)}
+h1{font-size:clamp(1.68rem,4vw,2.8rem);line-height:1.35;margin-bottom:12px;letter-spacing:.015em}
+h2{font-size:1.23rem;margin-bottom:12px;line-height:1.45}
+.intro p{max-width:58em;color:#455c53}
+.layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2.3fr);gap:clamp(14px,2.2vw,26px);align-items:stretch}
+.panel{border:1px solid var(--line);border-radius:18px;background:#fffdf7;padding:clamp(16px,2.45vw,30px);min-width:0}
+.controls{background:#f2f1e6}
+label{display:block;font-weight:600}
+select,button{font:inherit;color:var(--ink);min-height:44px;padding:8px 12px;border:1px solid #aabcae;background:#fffdf7;border-radius:9px;cursor:pointer}
+button:hover{background:#fff}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #b55a2f;outline-offset:3px}
+select,input,button{width:100%}
+select{margin:8px 0 18px}
+.cap{display:flex;align-items:baseline;gap:8px;justify-content:space-between;flex-wrap:wrap}
+output{font-family:Georgia,var(--song);color:var(--rust);font-size:1.22rem;font-weight:600}
+input[type=range]{display:block;margin:4px 0 11px;height:34px;accent-color:var(--jade);cursor:pointer}
+.controls p{margin:14px 0}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-bottom:14px}
+.metrics div{display:flex;flex-direction:column;gap:4px}
+.metrics strong{font:600 clamp(2.2rem,4.1vw,3.15rem)/1.17 Georgia,serif;color:var(--jade)}
+.metrics div:nth-child(3) strong{color:var(--rust)}
+.metrics span,.legend{font-size:.91rem}
+figcaption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+#seats{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:clamp(3px,.5vw,6px);padding:12px 0}
+.dot{display:inline-block;border-radius:30%;aspect-ratio:1;flex-shrink:0}
+.equal{background:#1b6757}
+.discuss{background:repeating-linear-gradient(45deg,#f7cf87 0 3px,#ad6d1a 3px 5px)}
+.short{background:#b84c2d}
+.over{background:#b1bdb3}
+.late{border:1px dashed #88998f;background:#f7f5eb}
+.legend{list-style:none;display:flex;gap:5px 18px;flex-wrap:wrap;padding:4px 0 0}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend .dot{width:.84rem}
+#finding{margin-top:16px;padding:13px 15px;border-radius:9px;background:#e7eee4}
+#direction{margin-top:9px}
+.insight{margin:22px 0;display:grid;gap:22px;grid-template-columns:1.1fr 1fr}
+.insight p{max-width:43em}
+#case-amount{margin-top:10px;padding:11px 0 0;border-top:1px solid var(--line);color:var(--rust);font-weight:600}
+.note{background:#123e34;color:#fffdf6}
+.note p{color:#eef4e6}
+footer{padding:13px 0 36px;border-top:1px solid var(--line)}
+@media(max-width:820px){
+ .layout,.insight{grid-template-columns:1fr}
+ .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
+ .controls>label,.controls>select,.controls>p,.controls>button{grid-column:1/-1}
+ .controls p{margin:0 0 6px}
+ .controls select{margin:0 0 8px}
+ .cap{display:block}.cap label{font-size:.88rem}
+ input[type=range]{margin:0 0 6px}
+ .insight{gap:13px;margin:14px 0}
+}
+@media(max-width:580px){
+ header{gap:4px;padding:14px 0}
+ header b{font-size:1rem}header span{font-size:.8rem}
+ .metrics span{font-size:.81rem}
+ #seats{grid-template-columns:repeat(13,minmax(0,1fr));gap:5px}
+ .legend{gap:5px 12px;font-size:.85rem}
+ .panel{border-radius:13px}
+}
+@media print{
+ .layout,.insight{display:block}.panel{break-inside:avoid;margin:8px 0}
+ .controls button,.controls input{display:none}
+ .note,.note p{background:white;color:var(--ink)}
+ .dot{print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><b>山河有约　/　双人试算</b><span>旅行预算研究　04　·　固定估价模拟</span></header>
+<main>
+<section class="intro">
+<h1>合计够钱，是否每个人都能去？</h1>
+<p>甲从上饶出发，乙从上海出发。两人玩三天两晚，住一间房，各有 2,000 元，各留 10% 备用金。往返车费各自付，住宿、吃行和体验先平摊。</p>
+</section>
+<noscript>这个离线看板需要在浏览器中启用脚本。默认按总价筛过 41 城，平摊后两人都能负担 32 城。</noscript>
+<div class="layout">
+<section class="panel controls" aria-label="调整假设">
+<label for="time">两人各自的单程上限</label>
+<select id="time">
+<option value="180">3 小时</option><option value="240">4 小时</option><option value="450" selected>7 小时 30 分</option>
+</select>
+<div>
+<div class="cap"><label for="a">甲愿多付至多</label><output id="oa" for="a">¥0</output></div>
+<input id="a" type="range" min="0" max="200" step="1" value="0">
+</div><div>
+<div class="cap"><label for="b">乙愿多付至多</label><output id="ob" for="b">¥0</output></div>
+<input id="b" type="range" min="0" max="200" step="1" value="0">
+</div>
+<p class="muted">每次只选一座城。试着让甲多承担至多 130 元共同费用，乙保持平摊上限。两人可用额仍各为 1,800 元。</p>
+<button id="reset" type="button">恢复默认条件</button>
+</section>
+<section class="panel" aria-label="分摊结果">
+<div class="metrics">
+<div><span>合计够用</span><strong id="pool">41</strong></div>
+<div><span>平摊都够</span><strong id="equal">32</strong></div>
+<div><span>可另商议</span><strong id="more">0</strong></div>
+</div>
+<figure>
+<figcaption><span>每格代表 1 座城市</span><span id="checked">共 104 城</span></figcaption>
+<div id="seats" aria-hidden="true"></div>
+<ul class="legend" id="legend"></ul>
+</figure>
+<div aria-live="polite" aria-atomic="true"><p id="finding"></p><p class="muted" id="direction"></p></div>
+</section>
+</div>
+<div class="insight">
+<section class="panel">
+<h2>合计还剩 280 元，乙却付不起</h2>
+<p>单看一条模拟路线。甲乙的往返分别为 500 元和 1,040 元。共同费用 1,780 元，平摊后甲付 1,390 元，乙付 1,930 元。乙超出 130 元，甲还有 410 元。</p>
+<p id="case-amount"></p>
+</section>
+<section class="panel note">
+<h2>这笔钱能解决什么？</h2>
+<p>甲可以自愿多付一点共同费用，整团合计不变。若乙连自己的车票也付不起，这样分配就无解。单程超时的城市也不会因分摊改变而入选。</p>
+</section>
+</div>
+</main>
+<footer>基于 2026 年 12 月的 13 行匿名模拟分组，排除两人的出发城市，先判断时间，再判断费用。多算比例以合计够用的城市数为分母。没有订单、实时票价或真实用户意愿数据。看板不保存输入。</footer>
+<script id="sample" type="application/json">__GROUPS__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const sample=JSON.parse($('sample').textContent);
+function calculate(minutes,a,b){
+ const counts={equal:0,discuss:0,short:0,over:0,late:0};
+ let byA=0,byB=0;
+ for(const [band,stage,who,need,n] of sample){
+  if(!band||band>minutes)counts.late+=n;
+  else if(stage==='over_total')counts.over+=n;
+  else if(stage==='equal')counts.equal+=n;
+  else if(stage==='shift'&&need<=(who==='A'?a:b)){
+   counts.discuss+=n;
+   if(who==='A')byA+=n;else byB+=n;
+  }else counts.short+=n;
+ }
+ const total=Object.values(counts).reduce((x,y)=>x+y,0);
+ const pooled=counts.equal+counts.discuss+counts.short;
+ return {counts,byA,byB,pooled,total,extra:pooled-counts.equal};
+}
+function show(){
+ const minutes=Number($('time').value),a=Number($('a').value),b=Number($('b').value);
+ const {counts,byA,byB,pooled,total,extra}=calculate(minutes,a,b);
+ for(const [id,value] of Object.entries({oa:'¥'+a,ob:'¥'+b,pool:pooled,equal:counts.equal,more:counts.discuss,checked:'共 '+total+' 城'}))$(id).textContent=value;
+ const labels={equal:'平摊都够',discuss:'可另商议',short:'仍有缺口',over:'合计超支',late:'单程超时'};
+ const dots=[],legends=[];
+ function dot(key){
+  const i=document.createElement('i');i.className='dot '+key;return i;
+ }
+ for(const [key,title] of Object.entries(labels)){
+  const li=document.createElement('li');
+  li.append(dot(key),title+' '+counts[key]);legends.push(li);
+  for(let i=0;i<counts[key];i++)dots.push(dot(key));
+ }
+ $('seats').replaceChildren(...dots);
+ $('legend').replaceChildren(...legends);
+ const rate=pooled?(100*extra/pooled).toFixed(1)+'%':'';
+ const end=counts.discuss?'双方若都同意，最多可选 '+(counts.equal+counts.discuss)+' 城。':'在当前上限内，没有额外可协商的城市。';
+ $('finding').textContent=(pooled?'只看合计会多算 '+extra+' 城，占合计够用名单的 '+rate+'。':'没有通过合计筛选的城市。')+end;
+ $('direction').textContent='新增选项中，需甲多承担的有 '+byA+' 城，需乙多承担的有 '+byB+' 城。调整分摊不会自动视为同意。';
+ $('case-amount').textContent=minutes<450?'该例属于较长单程组，当前时间上限已将它排除。':a>=130?'甲可多分担 130 元。若两人同意，甲付 1,520 元，乙付 1,800 元。':'需甲多承担 130 元。甲的意愿上限还差 '+(130-a)+' 元，调高乙的上限无效。';
+}
+$('time').onchange=show;
+$('a').oninput=show;
+$('b').oninput=show;
+$('reset').onclick=()=>{$('time').value='450';$('a').value='0';$('b').value='0';show()};
+show();
+</script>
+</body>
+</html>
