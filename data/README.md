@@ -48,6 +48,14 @@
 
 `projected` 为按三日均价外推的入选数，`extra` 与 `missed` 分别为相对四日模拟方案多算与漏算的城市数。`freeze_mismatch` 统计从均价外推改用四日住宿与吃行、仍沿用三日活动费后，入选状态发生变化的城市数。详见[配对分析](../night-notes.md)。
 
+## editorial_pairs.csv
+
+每行是一组手工指定的备选目的地。issue 为 1 至 8 的期号，first_city 与 second_city 是原稿两侧的城市名，均须唯一匹配 routes.csv 的 destination，16 个名称不重复。配对为预先选定的演示设计，未包含稿件、读者输入或订单。
+
+[格子表](../reports/balance_grid.csv)每行表示一期在某组备用金比例 reserve_pct 和单程分钟上限 cap_minutes 下的结果。a_ok 和 b_ok 为原稿两个位置是否通过，after_a 和 after_b 为调整后结果，1 表示通过。仅交换位置，城市各自的估价不变。
+
+[排法表](../reports/balance_orders.csv)的 code 从第一期到第八期标记保留（A）或互换（B）。only_a、only_b 是单边可选的格数。按单组最大绝对差 worst、各组绝对差合计 loss、合并绝对差 pooled_gap、交换期数 swaps、编码升序得到 rank。定义与限制见[排期研究](../reports/balance.md)。
+
 ## 解释边界
 
 - 前三项研究固定最初的路线和玩法。备用金研究调整费用门槛，金额与时间研究还会调整单程上限。排序研究在相同条件下比较展示的前四个结果。更换日期、交通工具、玩法或住宿后应重新计算。

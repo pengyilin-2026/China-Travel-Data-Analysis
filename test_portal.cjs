@@ -1,5 +1,5 @@
 'use strict';
-// 核对七个入口，使用公开报价表独立复算目录上的四格结果。
+// 核对八个入口，使用公开报价表独立复算目录上的四格结果。
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -12,6 +12,7 @@ const numbers = s => (text(s).replace(/,/g, '').match(/\d+(?:\.\d+)?/g) || []).m
 
 // 对照入口标题和目标页，避免看板更名、链接重复、两个入口指向相反的场景。
 const pages = {
+  'balance.html': ['内容选题', '两座城，谁排前面'],
   'tradeoffs.html': ['调整金额和时间', '多用 100 元'],
   'dashboard.html': ['备用金', '留出备用金'],
   'ranking.html': ['推荐排序', '前四张'],

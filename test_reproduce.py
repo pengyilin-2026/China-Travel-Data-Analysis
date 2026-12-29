@@ -15,7 +15,7 @@ class ReproductionTests(unittest.TestCase):
         with redirect_stdout(log):
             code = reproduce.main()
         self.assertEqual(code, 0, log.getvalue())
-        self.assertIn("一致 27/27  CSV 18  SVG 2  HTML 7", log.getvalue())
+        self.assertIn("一致 31/31  CSV 20  SVG 3  HTML 8", log.getvalue())
 
     def test_line_endings_preserve_amounts_and_whitespace(self):
         with TemporaryDirectory() as folder:

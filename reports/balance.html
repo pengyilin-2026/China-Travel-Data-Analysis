@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两座城，谁排前面？ · 内容选题模拟</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102f2d;--teal:#0b6259;--rust:#a64226;--line:#cbd8cf;--paper:#fcfbf5;font:16px/1.62 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
+body,h1,h2,h3,p{margin:0}
+main,.wide{width:min(92%,1096px);margin:auto}
+header{background:#103b38;color:#fcf6e8;padding:32px 0 43px}
+header .wide{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.eyebrow{font-size:.87rem;letter-spacing:.13em;color:#f6ce94}
+h1,h2{font-family:"Songti SC",SimSun,serif;line-height:1.35}
+h1{font-size:clamp(1.9rem,3.6vw,3.2rem);margin:16px 0 14px;text-wrap:balance}
+header p{max-width:700px;color:#e1e9df}
+.call{border-left:1px solid #9ab2a4;padding-left:34px}
+.call strong{display:block;font:500 clamp(2.9rem,5.4vw,5rem)/1.24 Georgia,serif;color:#fac883}
+.call small{font-size:.94rem}
+main{padding-bottom:50px}
+section{padding:31px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(1.4rem,2vw,1.8rem);margin-bottom:10px}
+h3{font-size:1.05rem}
+button,select{font:inherit;min-height:42px;cursor:pointer;background:transparent;color:var(--teal);border:1px solid #94aca3;border-radius:6px;padding:6px 12px}
+button:hover,button:focus-visible{background:#dfefea}
+:focus-visible{outline:3px solid #e18c34;outline-offset:3px}
+button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+.row,.switch,.controls,.bar-label,.result{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row,.bar-label,.result{justify-content:space-between}
+.controls{gap:14px;font-size:.95rem}
+.lead{color:#425a55;max-width:870px}
+.summary{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:20px 42px;margin-top:22px}
+.bar-label{font-weight:600}
+.bar-label span:nth-child(1){color:var(--teal)}
+.bar-label span:nth-child(2){color:var(--rust)}
+.bar{display:flex;background:var(--rust);height:26px;margin:7px 0 4px;overflow:hidden}
+.bar span{display:block;background:var(--teal);border-right:2px solid var(--paper)}
+.base,.chosen{border-top:2px solid var(--ink);padding-top:12px}
+.base h3,.chosen h3{display:flex;justify-content:space-between;gap:8px;margin-bottom:15px}
+h3 b{font-weight:500;font-size:.95rem}
+.caption{font-size:.92rem;color:#516763;line-height:1.7}
+#tip{margin-top:15px;background:#eaf2eb;padding:12px 18px;color:#163e37}
+#scene{margin:10px 0 15px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.97rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+thead{background:#e9eee9;font-size:.9rem}
+td span{display:block;color:#526761;font-size:.88rem}
+td.pass{color:var(--teal)}
+td.miss{color:var(--rust)}
+td:first-child,th:first-child{width:6%;text-align:center}
+td:last-child,th:last-child{text-align:right;width:15%}
+td b{display:block;font-weight:600}
+td button{font-size:.92rem;white-space:nowrap}
+small{font-size:.88rem}
+.figures{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.figures>div{padding-top:8px}
+.figures h3{margin-bottom:8px}
+.note{margin-top:18px}
+summary{cursor:pointer;font-weight:600;color:var(--teal)}
+details p{margin-top:12px}
+noscript svg{display:block;width:100%;height:auto}
+@media(max-width:780px){
+ header{padding:22px 0}
+ header .wide{grid-template-columns:1fr}
+ .call{border:0;padding:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+ .call strong{font-size:2.4rem}
+ .summary,.figures{grid-template-columns:1fr;gap:18px}
+ section{padding:24px 0}
+ .switch{gap:6px}
+ .switch button{font-size:.91rem;padding:6px 11px}
+ th,td{padding:8px 5px;font-size:.92rem;vertical-align:top}
+ td:last-child,th:last-child{width:60px}
+ td span{font-size:.79rem;line-height:1.52;margin-top:4px}
+ td button{padding:4px 6px;font-size:.83rem}
+ .controls{gap:8px 12px}
+ .controls select{padding:5px}
+ .controls label{font-size:.9rem}
+}
+@media(max-width:400px){.switch button{flex:1 0 auto;padding:6px 8px}.call{gap:6px}.call small{font-size:.77rem}td b{font-size:.86rem}}
+.matrix{display:grid;grid-template-columns:58px repeat(10,minmax(0,1fr));gap:4px;margin:16px 0 28px;text-align:center;align-items:center;font-variant-numeric:tabular-nums}
+.matrix span{font-size:.86rem;color:#50635d}
+.matrix button{border:0;border-radius:3px;min-height:36px;padding:4px;font-size:.91rem;font-weight:600}
+.matrix .ahead{background:#cfe6dc;color:#0a493e}
+.matrix .behind{background:#f8dcca;color:#883419}
+.matrix .equal{background:#efede5;color:#565d58}
+.matrix .ahead.strong{background:#17675c;color:#fff}
+.matrix .behind.strong{background:#a64226;color:#fff}
+.matrix button[aria-pressed=true]{outline:2px solid #152f32;outline-offset:1px}
+.matrix button:hover,.matrix button:focus-visible{outline:3px solid #cb7c24;outline-offset:-3px}
+@media(max-width:640px){
+ .matrix{grid-template-columns:37px repeat(10,minmax(0,1fr));gap:3px}
+ .matrix button{font-size:clamp(.65rem,2.75vw,.86rem);min-height:33px;padding:2px 0}
+ .matrix span{font-size:clamp(.65rem,2.9vw,.84rem)}
+}
+</style>
+</head>
+<body>
+<header><div class="wide">
+ <div><div class="eyebrow">内容分析　/　08　　模拟条件 · 无点击数据</div>
+ <h1>两座城，谁排前面？</h1>
+ <p>一本旅行专栏每期给两种选择。把每期按不同预算和时长试算，遇到 223 次只有一座城符合条件，其中 208 次落在甲位。保留全部城市和费用，能让两个位置更均衡吗？</p></div>
+ <div class="call"><small>单组最大差距</small><strong>5 → 1</strong><small>期　/　原稿与推荐顺序</small></div>
+</div></header>
+<main>
+<noscript><svg xmlns="http://www.w3.org/2000/svg" width="1100" height="545" viewBox="0 0 1100 545" role="img" aria-labelledby="title desc">
+<title id="title">排版对单边可选位置分布的影响</title>
+<desc id="desc">仅甲和仅乙从 208 比 15 变为 116 比 107。模拟条件，不含点击或订单。</desc>
+<rect width="1100" height="545" fill="#fcfaf3"/>
+<path d="M0 0H1100V8H0Z" fill="#11645c"/>
+<g font-family="Microsoft YaHei, PingFang SC, sans-serif" fill="#103b38">
+ <text x="60" y="68" font-size="33" font-weight="700">当两座城里只有一座合适，它总在第一位吗？</text>
+ <text x="60" y="113" font-size="20">上饶出发 · 两人三天 · 8 组配对 × 70 组条件 · 只看单边通过的 223 格</text>
+ <text x="965" y="162" font-size="18" text-anchor="middle">单组最大差（期）</text>
+
+ <g transform="translate(60 183)">
+  <text font-size="22" font-weight="600">原稿顺序</text>
+  <rect y="18" width="764" height="34" fill="#aa492b"/>
+  <rect y="18" width="712.61" height="34" fill="#11645c"/>
+  <text y="85" font-size="21" fill="#11645c">仅甲 208</text>
+  <text x="764" y="85" text-anchor="end" font-size="21" fill="#a54027">仅乙 15</text>
+  <text x="908" y="49" text-anchor="middle" font-size="48" font-weight="700">5</text>
+ </g>
+
+ <g transform="translate(60 335)">
+  <text font-size="22" font-weight="600">调换位置后</text>
+  <rect y="18" width="764" height="34" fill="#aa492b"/>
+  <rect y="18" width="397.42" height="34" fill="#11645c"/>
+  <text y="85" font-size="21" fill="#11645c">仅甲 116</text>
+  <text x="764" y="85" text-anchor="end" font-size="21" fill="#a54027">仅乙 107</text>
+  <text x="908" y="49" text-anchor="middle" font-size="48" font-weight="700">1</text>
+ </g>
+ <path d="M60 462H1040" stroke="#b9c7bf"/>
+ <text x="60" y="507" font-size="19">估价、门槛和配对不变。只改变展示位置，未测量读者偏好或转化。</text>
+</g>
+</svg>
+<p>开启本地脚本可逐期换位。</p></noscript>
+<section>
+ <div class="row"><h2>同一批选题，换三种顺序</h2>
+ <div class="switch" role="group" aria-label="选择排法">
+ <button id="initial" aria-pressed="false">原稿</button><button id="even" aria-pressed="false">偶数期换位</button><button id="best" aria-pressed="true">推荐顺序</button></div></div>
+ <p class="lead">上饶出发，两人三天，总预算 4,000 元。7 档备用金 × 10 档单程上限，共 70 组条件。每组比较 8 期，数一数只有甲能去和只有乙能去的期数，取两者之差的绝对值。</p>
+ <div class="summary"><div id="baseline" class="base"></div><div id="active" class="chosen" aria-live="polite"></div></div>
+ <p id="tip"></p>
+ <p class="caption note">560 格中，204 格两城都通过，133 格两城都没通过。上面两条色带只分剩下的 223 格，不能把格数当作人数。各档条件等权，不代表搜索频次。</p>
+</section>
+<section>
+ <h2>差距最大的条件在哪里？</h2>
+ <p class="lead">纵轴是备用金比例，横轴是单程分钟数。「甲 2」表示只有甲能去的期数比只有乙能去的多 2 期。选一个格子，下表会跟着变。</p>
+ <div id="matrix" class="matrix" role="group" aria-label="按备用金与用时选择条件"></div>
+ <div class="row"><h2>按这组条件，逐期调换</h2>
+ <div class="controls"><label>备用金 <select id="pct"></select></label><label>单程上限 <select id="cap"></select></label></div></div>
+ <p id="scene" aria-live="polite"></p>
+ <table><thead><tr><th scope="col">期</th><th scope="col">甲 · 第一位</th><th scope="col">乙 · 第二位</th><th scope="col">调次序</th></tr></thead><tbody id="pairs"></tbody></table>
+ <p class="caption note">换位会重新计算上方全部 70 组。表中金额是整团总额，时间是单程分钟数。改变门槛只重新筛选固定估价。创刊号固定为景德镇在前，所有顺序的镜像得分相同。</p>
+</section>
+<section>
+ <h2>这次排序能说明什么？</h2>
+ <div class="figures">
+  <div><h3>为什么最大差距不能变成 0？</h3><p>有 35 组条件的单边可选期数为奇数，甲、乙怎么排都至少差 1 期。穷举 128 套排法，推荐顺序正好把这 35 组都压到差 1 期，另一半全为 0。</p></div>
+  <div><h3>把门槛切得更细，还成立吗？</h3><p id="extra"></p></div>
+ </div>
+ <details class="note"><summary>查看排序规则与下一步验证</summary>
+ <p>先找单组最大差距最小的排法，再依次比较 70 组绝对差的和、合并后两侧总量之差的绝对值、换位次数，仍相同按顺序编码升序。只看合并差会把相反方向的偏差抵消。</p>
+ <p>估价来自模拟样本，未测量喜欢、收藏、转化或实际出发。若要验证位置会不会影响选择，可以把同一期的两种方向随机分给不同读者，固定主题、文案和展示时长。先看同一城市放在两侧的选择率，再按期检查跳过和未完成。</p>
+ </details>
+</section>
+</main>
+<script>
+'use strict';
+const data={"pairs":[[{"city":"\u666f\u5fb7\u9547","yuan":2600,"minutes":60},{"city":"\u4e0a\u6d77","yuan":3640,"minutes":195}],[{"city":"\u5357\u5e73","yuan":2340,"minutes":105},{"city":"\u5409\u5b89","yuan":2500,"minutes":150}],[{"city":"\u6cc9\u5dde","yuan":3100,"minutes":180},{"city":"\u5357\u4eac","yuan":3220,"minutes":180}],[{"city":"\u798f\u5dde","yuan":2600,"minutes":120},{"city":"\u6f6e\u5dde","yuan":3330,"minutes":225}],[{"city":"\u4e3d\u6c34","yuan":2560,"minutes":105},{"city":"\u6d4e\u5357","yuan":4150,"minutes":345}],[{"city":"\u5a7a\u6e90","yuan":2370,"minutes":75},{"city":"\u53f0\u5dde","yuan":2890,"minutes":150}],[{"city":"\u5b9c\u6625","yuan":2930,"minutes":165},{"city":"\u6b66\u6c49","yuan":3110,"minutes":180}],[{"city":"\u821f\u5c71","yuan":3910,"minutes":195},{"city":"\u53a6\u95e8","yuan":3350,"minutes":240}]],"pcts":[0,5,10,15,20,25,30],"caps":[90,120,150,180,210,240,270,300,360,450],"best":"ABBABBBB","extra":{"before":{"only_a":2021,"only_b":195,"worst":5,"loss":1826,"odd":326},"alternate":{"only_a":1559,"only_b":657,"worst":3,"loss":1022,"odd":326},"after":{"only_a":1130,"only_b":1086,"worst":2,"loss":394,"odd":326}},"extra_n":705,"odd":35};
+const el=id=>document.getElementById(id);
+const codes={initial:'AAAAAAAA',even:'ABABABAB',best:data.best};
+let code=data.best;
+function scenario(sequence,pct,minutes){
+ const rows=data.pairs.map((pair,i)=>{
+  const order=sequence[i]==='A'?pair:[pair[1],pair[0]];
+  return order.map(r=>({...r,ok:r.yuan*100<=4000*(100-pct)&&r.minutes<=minutes}));
+ });
+ const counts=[0,0,0,0];
+ for(const [a,b] of rows)counts[Number(a.ok)+2*Number(b.ok)]++;
+ return {rows,counts};
+}
+function tally(sequence){
+ let worst=0,loss=0,onlyA=0,onlyB=0;
+ for(const p of data.pcts)for(const m of data.caps){
+  const [,a,b]=scenario(sequence,p,m).counts;
+  worst=Math.max(worst,Math.abs(a-b));
+  loss+=Math.abs(a-b);onlyA+=a;onlyB+=b;
+ }
+ return {worst,loss,onlyA,onlyB};
+}
+function chart(id,label,sequence){
+ const {worst,loss,onlyA:a,onlyB:b}=tally(sequence);
+ el(id).innerHTML=`<h3>${label}<b>单组最大差 ${worst} 期</b></h3>
+  <div class="bar-label"><span>仅甲　${a}</span><span>仅乙　${b}</span></div>
+  <div aria-hidden="true" class="bar"><span style="width:${a/(a+b)*100}%"></span></div>
+  <p class="caption">各组绝对差合计 ${loss}　·　合并后两侧相差 ${Math.abs(a-b)}</p>`;
+}
+function paint(){
+ const key=Object.keys(codes).find(k=>codes[k]===code);
+ for(const k of Object.keys(codes))el(k).setAttribute('aria-pressed',String(k===key));
+ const ids=Array.from(code,(v,i)=>v==='B'?i+1:null).filter(Boolean);
+ chart('active',({initial:'原稿顺序',best:'推荐顺序',even:'偶数期换位'})[key]||'你的顺序',code);
+ el('tip').textContent=(ids.length?'相对原稿，调换第 '+ids.join('、')+' 期的两个位置。':'保留原稿顺序。')+'城市配对没变，能去的城市也没变。';
+ updateScene();
+}
+function matrix(){
+ const cap=Number(el('cap').value),pct=Number(el('pct').value);
+ let html='<span>% / 分</span>'+data.caps.map(m=>'<span>'+m+'</span>').join('');
+ for(const p of data.pcts){
+  html+='<span>'+p+'%</span>';
+  for(const m of data.caps){
+   const [,a,b]=scenario(code,p,m).counts,delta=a-b;
+   const label=delta>0?'甲多 '+delta+' 期':delta<0?'乙多 '+(-delta)+' 期':'相同';
+   const mark=delta>0?'甲'+delta:delta<0?'乙'+(-delta):'平';
+   const value=Math.abs(delta),isActive=pct===p&&cap===m;
+   html+='<button data-p="'+p+'" data-m="'+m+'" class="'+(delta>0?'ahead':delta<0?'behind':'equal')+(value>1?' strong':'')+'" aria-pressed="'+isActive+'" aria-label="预留 '+p+'%，单程 '+m+' 分，'+label+'">'+mark+'</button>';
+  }
+ }
+ el('matrix').innerHTML=html;
+}
+function selectCell(p,m){
+ if(!data.pcts.includes(p)||!data.caps.includes(m))return;
+ el('pct').value=String(p);el('cap').value=String(m);
+ updateScene();
+ el('matrix').querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+}
+function updateScene(){
+ matrix();
+ const pct=Number(el('pct').value),m=Number(el('cap').value);
+ const {rows,counts:[none,a,b,both]}=scenario(code,pct,m);
+ el('scene').textContent=`可用 ${4000-40*pct} 元　·　仅甲 ${a} 期， 仅乙 ${b} 期，相差 ${Math.abs(a-b)} 期　·　两城都行 ${both} 期，都不行 ${none} 期`;
+ const cell=r=>{
+  const why=[r.yuan>4000-40*pct?'差 '+(r.yuan-4000+40*pct)+' 元':'',r.minutes>m?'超 '+(r.minutes-m)+' 分':''].filter(Boolean);
+  return `<td class="${r.ok?'pass':'miss'}"><b>${r.city} · ${r.ok?'通过':why.join('，')}</b><span>${r.yuan} 元 / ${r.minutes} 分</span></td>`;
+ };
+ el('pairs').innerHTML=rows.map(([x,y],i)=>`<tr><th scope="row">${i+1}</th>${cell(x)}${cell(y)}
+  <td>${i?`<button id="flip-${i}" data-i="${i}" aria-label="调换第 ${i+1} 期甲乙位置">换位</button>`:'<small>固定</small>'}</td></tr>`).join('');
+}
+function flip(i){
+ if(!Number.isInteger(i)||i<1||i>7)return;
+ code=code.slice(0,i)+(code[i]==='A'?'B':'A')+code.slice(i+1);
+ paint();el('flip-'+i).focus({preventScroll:true});
+}
+function init(){
+ el('pct').innerHTML=data.pcts.map(n=>`<option value="${n}">${n}%</option>`).join('');
+ el('cap').innerHTML=data.caps.map(n=>`<option value="${n}">${n} 分</option>`).join('');
+ el('pct').value='10';el('cap').value='180';
+ el('cap').onchange=el('pct').onchange=updateScene;
+ el('pairs').onclick=e=>{const btn=e.target.closest('button');if(btn)flip(Number(btn.dataset.i))};
+ el('matrix').onclick=e=>{const btn=e.target.closest('button');if(btn)selectCell(Number(btn.dataset.p),Number(btn.dataset.m))};
+ for(const k of Object.keys(codes))el(k).onclick=()=>{code=codes[k];paint()};
+ const {before,after}=data.extra;
+ el('extra').textContent=`把备用金细分到 1%，单程细分到 15 分钟，去掉原来 70 组后还有 ${data.extra_n} 组。沿用原来选出的顺序，最大差距从 ${before.worst} 期变为 ${after.worst} 期。新条件仍沿用同一批模拟报价。`;
+ chart('baseline','原稿顺序',codes.initial);paint();
+}
+init();
+</script>
+</body>
+</html>

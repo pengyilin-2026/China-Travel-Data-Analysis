@@ -28,6 +28,7 @@ OUTPUTS = {
     "night": ("night_grid.csv", "night.html"),
     "switches.run": ("switches.html",),
     "shock.run": ("grid.csv", "losses.csv"),
+    "balance": ("balance_grid.csv", "balance_orders.csv", "balance.svg", "balance.html"),
 }
 
 
